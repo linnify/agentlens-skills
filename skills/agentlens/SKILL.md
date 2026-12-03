@@ -73,7 +73,7 @@ Traces of experiments and evaluations stay out of the normal trace lists; they a
 | Variable | |
 | --- | --- |
 | `AGENTLENS_API_KEY` | Required. Without it the SDK sends nothing and logs a warning. |
-| `AGENTLENS_BASE_URL` | The AgentLens web app's address. Defaults to `https://agentlens.linnify.com`; set it only for another AgentLens, such as a local one (`http://localhost:3000`). The SDK adds `/api/v1` itself, so never end it in `/api` or `/v1`. The old api address, `https://api.agentlens.linnify.com`, answers only for releases before 0.9.0: remove it wherever a project still sets it. |
+| `AGENTLENS_BASE_URL` | The AgentLens web app's address. Defaults to `https://agentlens.tech` (releases before 0.10.0 default to `https://agentlens.linnify.com`, which still works); set it only for another AgentLens, such as a local one (`http://localhost:3000`). The SDK adds `/api/v1` itself, so never end it in `/api` or `/v1`. The old api address, `https://api.agentlens.linnify.com`, answers only for releases before 0.9.0: remove it wherever a project still sets it. |
 | `AGENTLENS_ENABLED` | `false`, `0`, `no` or `off` turns the SDK off without a warning: tests, CI, local runs. |
 | `AGENTLENS_ENVIRONMENT` | The traces' environment, read by the Mastra, LangChain and pi packages. |
 
@@ -120,5 +120,5 @@ Without the MCP server, AgentLens returns an agent's latest traces with the API 
 
 ```bash
 curl -s -H "Authorization: Bearer $AGENTLENS_API_KEY" \
-  "${AGENTLENS_BASE_URL:-https://agentlens.linnify.com}/api/v1/agents/<slug>/traces?limit=5"
+  "${AGENTLENS_BASE_URL:-https://agentlens.tech}/api/v1/agents/<slug>/traces?limit=5"
 ```
