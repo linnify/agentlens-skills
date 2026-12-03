@@ -1,12 +1,12 @@
 {
   "name": "agentlens",
   "description": "Skills for integrating AgentLens, the platform where domain experts review AI agent traces: send traces and scores with the AgentLens SDKs, improve the agent from reviewer feedback, and check each change with experiments and evaluations.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": {
     "name": "Linnify",
     "url": "https://linnify.com"
   },
-  "homepage": "https://agentlens.linnify.com",
+  "homepage": "https://agentlens.tech",
   "repository": "https://github.com/linnify/agentlens-skills",
   "license": "MIT",
   "keywords": ["agentlens", "llm", "agents", "observability", "tracing", "evaluation", "human-review"]

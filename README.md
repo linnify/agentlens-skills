@@ -1,6 +1,6 @@
 # AgentLens Skills
 
-Skills that teach coding agents (Claude Code, Cursor, Codex and others) to connect an AI agent to [AgentLens](https://agentlens.linnify.com), where domain experts review what the agent does and builders improve it from their feedback.
+Skills that teach coding agents (Claude Code, Cursor, Codex and others) to connect an AI agent to [AgentLens](https://agentlens.tech), where domain experts review what the agent does and builders improve it from their feedback.
 
 ## The `agentlens` skill
 
@@ -33,7 +33,7 @@ As a Claude Code plugin:
 
 - **An API key.** An owner of your AgentLens organization creates one under **Settings → API Keys**. It serves every agent of the organization. Set it as `AGENTLENS_API_KEY`.
 - **An agent.** Create it under **Settings → Agents**. Its slug (`support_bot`) is how your code names it.
-- **The MCP server**, so your coding agent can read traces and reviews and run experiments and evaluations: `https://agentlens.linnify.com/api/mcp`. You sign in to it with your AgentLens account, and the coding agent works with your role. The skill shows how to connect it.
+- **The MCP server**, so your coding agent can read traces and reviews and run experiments and evaluations: `https://agentlens.tech/api/mcp`. You sign in to it with your AgentLens account, and the coding agent works with your role. The skill shows how to connect it.
 
 ## Contributing
 
