@@ -85,11 +85,13 @@ Traces of experiments and evaluations stay out of the normal trace lists; they a
 
 ## AgentLens MCP server
 
-AgentLens serves an MCP server at `https://agentlens.linnify.com/api/mcp` (Streamable HTTP). It signs the user in with OAuth, and you then act as that user: you see the agents they can open, with their role on each. When it isn't connected, offer to connect it. For Claude Code:
+AgentLens serves an MCP server at `https://agentlens.tech/api/mcp` (Streamable HTTP). It signs the user in with OAuth, and you then act as that user: you see the agents they can open, with their role on each. When it isn't connected, offer to connect it. For Claude Code:
 
 ```bash
-claude mcp add --transport http --scope user agentlens https://agentlens.linnify.com/api/mcp
+claude mcp add --transport http --scope user agentlens https://agentlens.tech/api/mcp
 ```
+
+When `agentlens` is connected at the former address, `https://agentlens.linnify.com/api/mcp`, its sign-in fails: remove it (`claude mcp remove agentlens --scope user`) and add it again with the address above.
 
 The user then runs `/mcp`, picks `agentlens` and chooses **Authenticate**. When their browser is on another machine than Claude Code, `claude mcp login agentlens --no-browser` prints the sign-in link and takes the redirect URL back. Other clients add the same URL as a remote HTTP server.
 
