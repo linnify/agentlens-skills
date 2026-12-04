@@ -13,6 +13,7 @@ Skills that teach coding agents (Claude Code, Cursor, Codex and others) to conne
 | Experiments | Try a change to the agent against your own dataset and compare it with the run before |
 | Evaluations | Build the agent's evaluation harness, run a version on the Dataset your experts reviewed, and judge the results |
 | Privacy | Keep secrets and personal data out of traces, delete a user's or tenant's traces, set retention |
+| Agent UI | Build or improve the view AgentLens renders your agent's traces with, from samples of its real traces, and push it from your repository with the `agentlens` CLI |
 
 ## Install
 

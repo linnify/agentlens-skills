@@ -1,12 +1,13 @@
 ---
 name: agentlens
 description: >-
-  Connect an AI agent to AgentLens and work with its data. Use when adding the AgentLens SDK (@linnify/agentlens-mastra, -langchain, -otel, -client, -pi) to an agent, sending scores such as 👍/👎 user feedback or automated checks, reading an agent's traces and reviews through the AgentLens MCP server to fix what reviewers flagged, filing traces under topics, trying a change to the agent against a local dataset as an experiment, building or running an evaluation harness and judging its results, or deleting an end user's traces. Use it whenever a task mentions AgentLens, its SDK, its API key, its reviews, its experiments or its evaluations.
+  Connect an AI agent to AgentLens and work with its data. Use when adding the AgentLens SDK (@linnify/agentlens-mastra, -langchain, -otel, -client, -pi) to an agent, sending scores such as 👍/👎 user feedback or automated checks, reading an agent's traces and reviews through the AgentLens MCP server to fix what reviewers flagged, filing traces under topics, trying a change to the agent against a local dataset as an experiment, building or running an evaluation harness and judging its results, deleting an end user's traces, or building the UI AgentLens renders an agent's traces with ("build the UI for my agent", "render my agent's traces", "improve the trace page") and pushing it with the agentlens CLI (@linnify/agentlens-ui, @linnify/agentlens-cli). Use it whenever a task mentions AgentLens, its SDK, its API key, its reviews, its experiments, its evaluations or an agent's UI.
 allowed-tools:
   - WebFetch(domain:unpkg.com)
   - mcp__agentlens__list_organizations
   - mcp__agentlens__list_agents
   - mcp__agentlens__get_agent
+  - mcp__agentlens__list_agent_ui_versions
   - mcp__agentlens__list_traces
   - mcp__agentlens__get_trace
   - mcp__agentlens__get_observation
@@ -49,6 +50,7 @@ AgentLens is where domain experts review what an AI agent does. The agent sends 
 | Version | A named state of the agent (`v1.1`) with a note on what changed. Its configuration lives in the agent's repository, not in AgentLens. |
 | Evaluation | One run of a version on the Dataset, executed by the agent's own **harness**. An approved item passes when the new answer is the same as the expected one, an open item when the new answer fixes what the review flagged. |
 | Experiment | One run of the project's own local dataset against a change to the agent, started from a script. Each case is an item with its input, context, trace and scores. |
+| Agent UI | The React view AgentLens renders an agent's traces with, in reviews and the trace list. It lives in the team's repository, one folder per agent named by its slug, and is pushed with the `agentlens` CLI. AgentLens keeps every pushed version and renders the active one; without one, its generic view. |
 
 Traces of experiments and evaluations stay out of the normal trace lists; they are reached through their experiment or evaluation.
 
@@ -67,6 +69,7 @@ Traces of experiments and evaluations stay out of the normal trace lists; they a
 - [Experiments](references/experiments.md): trying a change to the agent against the project's local dataset and comparing it with the run before.
 - [Evaluations](references/evaluations.md): building the agent's evaluation harness, running a version on the Dataset, judging the results the harness left undecided.
 - [Privacy](references/privacy.md): masking data, deleting a user's or tenant's traces, retention.
+- [Agent UI](references/agent-ui.md): building or improving the view AgentLens renders an agent's traces with, from samples of its real traces, and pushing it.
 
 ## Environment variables
 
@@ -100,7 +103,7 @@ A tool refuses what the user's role cannot do in the web app, with the role it n
 | Role | Can |
 | --- | --- |
 | Expert | Read reviews |
-| Builder | Everything an Expert can, plus traces, topics, the Dataset, versions, evaluations and experiments |
+| Builder | Everything an Expert can, plus traces, topics, the Dataset, versions, evaluations, experiments and the agent's UI |
 | Owner | Everything a Builder can, plus deciding evaluation results, moving Dataset items, and an agent's slug, retention and harness URL |
 
 Every tool but the first two takes the agent's slug as `agent`.
@@ -115,8 +118,9 @@ Every tool but the first two takes the agent's slug as `agent`.
 | `create_experiment`, `update_experiment`, `list_experiments`, `get_experiment`, `list_experiment_items`, `compare_experiments`, `delete_experiment` | [Experiments](references/experiments.md) |
 | `list_versions`, `create_version`, `list_dataset_items`, `get_dataset_item`, `list_evaluations`, `get_evaluation`, `get_evaluation_result`, `start_evaluation`, `decide_evaluation_result`, `send_evaluation_result_to_expert`, `approve_dataset_item`, `reopen_dataset_item`, `drop_dataset_items` | [Evaluations](references/evaluations.md) |
 | `save_agent` | Creates or updates an agent, including its harness URL |
+| `list_agent_ui_versions`, `activate_agent_ui` | [Agent UI](references/agent-ui.md): the pushed versions of an agent's UI; which one is active, or none |
 
-Tools that write change what the whole team sees. Confirm with the user before `save_agent` (a new slug sends new traces elsewhere), `start_evaluation`, `create_version`, `decide_evaluation_result`, `send_evaluation_result_to_expert`, the three Dataset item tools and `delete_experiment`. `create_experiment`, `update_experiment` and `set_trace_topic` are part of the tasks that use them.
+Tools that write change what the whole team sees. Confirm with the user before `save_agent` (a new slug sends new traces elsewhere), `start_evaluation`, `create_version`, `decide_evaluation_result`, `send_evaluation_result_to_expert`, the three Dataset item tools, `delete_experiment` and `activate_agent_ui`. `create_experiment`, `update_experiment` and `set_trace_topic` are part of the tasks that use them.
 
 Without the MCP server, AgentLens returns an agent's latest traces with the API key:
 
@@ -124,3 +128,31 @@ Without the MCP server, AgentLens returns an agent's latest traces with the API 
 curl -s -H "Authorization: Bearer $AGENTLENS_API_KEY" \
   "${AGENTLENS_BASE_URL:-https://agentlens.tech}/api/v1/agents/<slug>/traces?limit=5"
 ```
+
+## Pushing agent UIs from CI
+
+An [agent's UI](references/agent-ui.md) is pushed from the team's main branch, so every version records the repository, commit and branch it came from. Add the organization's API key to the repository as the `AGENTLENS_API_KEY` secret, and a workflow:
+
+```yaml
+name: Agent UI
+
+on:
+  push:
+    branches: [main]
+    paths: ['agentlens/**', 'package.json', 'package-lock.json']
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx agentlens ui push
+        env:
+          AGENTLENS_API_KEY: ${{ secrets.AGENTLENS_API_KEY }}
+```
+
+Use the repository's own main branch, package manager and lockfile. When `agentlens/` is its own package (`init --package`), set `working-directory: agentlens` on the install and push steps, and keep only `agentlens/**` in `paths`. Pushing an unchanged UI creates nothing.
