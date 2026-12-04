@@ -12,7 +12,7 @@ Once per repository. The UI folder is `agentlens/` at the repository root unless
 
 ```bash
 npm install @linnify/agentlens-ui react react-dom
-npm install --save-dev @linnify/agentlens-cli @types/react @types/react-dom
+npm install --save-dev @linnify/agentlens-cli typescript @types/react @types/react-dom
 npx agentlens ui init --agent support_bot
 ```
 
@@ -29,7 +29,7 @@ agentlens/
 
 - A folder holding a `ui.json` is an agent's UI, and its name is the agent's slug. Other folders hold shared code. `ui.json` needs a `name`; `description` is optional and shows in AgentLens next to the version.
 - `--name` and `--description` fill `ui.json`. `init` never overwrites a file, so running it again for a second agent is safe.
-- In a monorepo, or a repository that isn't a Node project (a Python agent), run `init --package` too: the folder becomes its own package with `dev`, `build` and `push` scripts. Install the packages and run the commands from inside it.
+- In a monorepo, or a repository that isn't a Node project (a Python agent), run `init --package` too: the folder becomes its own package with `dev`, `build`, `type-check` and `push` scripts. Install the packages and run the commands from inside it.
 - `.agentlens/` holds the pulled traces and `dist/` the bundles. Both stay out of git.
 
 The CLI reads `AGENTLENS_API_KEY` and `AGENTLENS_BASE_URL` from the environment, or from `.env.local` in the UI folder or the current folder (gitignored by `init`). The key is any API key of the agent's organization. Ask the user to put it in `agentlens/.env.local` themselves; never ask for it in the chat, and never print it. Set `AGENTLENS_BASE_URL` only for another AgentLens than `https://agentlens.tech`.
@@ -177,7 +177,7 @@ The SDK repository's [`examples/agent-ui/support_bot`](https://github.com/linnif
 
 ### Verify
 
-1. **Type-check**, with TypeScript in the project: `npx tsc -p agentlens`. The build doesn't type-check.
+1. **Type-check:** `agentlens ui build` bundles without type-checking. Check the types with `npx tsc -p agentlens`, against the `tsconfig.json` that `init` writes (or `npm run type-check` in a package made with `init --package`).
 2. **Build:** `npx agentlens ui build` prints `<slug> → <version>` for each UI and writes `agentlens/dist/<slug>/index.js` and `index.css`.
 3. **Render:** `npx agentlens ui dev --bundle` builds, then serves the playground on http://localhost:3011 (`--port` for another), loading the bundles the way AgentLens does. Without `--bundle` it renders the source with hot reload, which is quicker while writing. On the pulled traces, check:
    - the trace page as a **review**: add a section thread and a text-range thread, and click each to scroll to its anchor;
