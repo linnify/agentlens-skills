@@ -81,7 +81,7 @@ Every span the provider starts is sent. AgentLens reads only the `agentlens.*` a
 | `OBSERVATION_METADATA` | any span | a JSON object |
 | `TRACE_USER_ID`, `TRACE_SESSION_ID`, `TRACE_TENANT`, `TRACE_ENVIRONMENT` | the root span | strings |
 
-- A span ended with `SpanStatusCode.ERROR` marks the trace as failed, with its message.
+- A span ended with `SpanStatusCode.ERROR` marks that step as failed, with its message. The trace fails only when its root span ends that way; a failed step inside a run that finished counts in its failed steps.
 - To send a trace to another agent, start its root span inside `withAgent('billing_bot', () => tracer.startActiveSpan(…))`. A root started outside it, such as an HTTP server span, keeps the default agent and the trace splits in two.
 - Short-lived processes: `await provider.forceFlush()` before exiting.
 
