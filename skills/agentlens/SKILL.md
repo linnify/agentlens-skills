@@ -69,7 +69,7 @@ Traces of experiments and evaluations stay out of the normal trace lists; they a
 - [Experiments](references/experiments.md): trying a change to the agent against the project's local dataset and comparing it with the run before.
 - [Evaluations](references/evaluations.md): building the agent's evaluation harness, running a version on the Dataset, judging the results the harness left undecided.
 - [Privacy](references/privacy.md): masking data, deleting a user's or tenant's traces, retention.
-- [Agent UI](references/agent-ui.md): building or improving the view AgentLens renders an agent's traces with, from samples of its real traces, and pushing it.
+- [Agent UI](references/agent-ui.md): building or improving the view AgentLens renders an agent's traces with, for the reviewer who judges them and from samples of its real traces, and pushing it.
 
 ## Environment variables
 

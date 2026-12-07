@@ -6,6 +6,52 @@ The UI lives in the team's own repository, built with `@linnify/agentlens-ui` an
 
 The work has three phases: gather context, analyze and propose, implement. Write no code before the user has confirmed the proposal from phase 2.
 
+## Who the UI is for
+
+The UI exists for one person: the reviewer who opens a trace and has to decide whether the agent did the right thing. They use it to follow how the agent reasoned and what it did, then approve the trace or say what must change. Every choice on the page serves that decision. A UI that shows everything the trace holds, in the order the agent produced it, doesn't.
+
+Know that reviewer before designing anything. Ask the user when it isn't obvious:
+
+- **Who they are and what they know.** A clinician reviewing a triage agent judges the medical answer. An engineer improving a coding agent judges whether it followed its instructions, read the right knowledge and produced the right change. Reviewers usually weren't there when the agent ran, and often don't know the project or the end user it worked for, so the page has to carry that context.
+- **The questions they bring.** Write them down, for example: "Did it read the knowledge it needed?", "Did it follow the flow it was told to?", "Is the pull request what was asked for?", "Is the dose in the answer right?". Each section of the page answers one of them. Drop a section that answers none.
+- **What they decide.** Whether the trace was right and, if not, what to change in the agent: its instructions, its knowledge, its tools, its flow.
+
+What follows from that:
+
+- **Show how the agent thought.** Show its reasoning in order, with the actions it took between thoughts. Keep it always visible, never behind a toggle, because it is the story of the run.
+- **Lift what carries judgment and fold the mechanics.** The steps the reviewer asks about get their own rows:
+  - the knowledge it read;
+  - the skills or instructions it loaded;
+  - the integrations it called;
+  - the files or records it created, changed or removed, with what changed;
+  - the messages and documents it produced.
+
+  Routine steps (shell commands, lookups, retries) fold into one light line that opens on click, and a failure stays visible inside it. Group integrations by kind, as one "Linear" or "Google Cloud" row style, not a design per operation.
+- **Show what the agent was told,** so the reviewer can compare it with what the agent did:
+  - the instructions or system prompt it ran with, which every model call's input carries;
+  - the text of a skill or document it read;
+  - when the agent follows a set flow, each expected step marked as seen or not seen in the trace.
+- **Render text the way the reader reads it.** Show the request, the reply, a pull request body or a generated document as Markdown, never as a JSON dump.
+- **Say only what the trace records.** Don't infer that a check passed, that a thought caused the step under it, or that a step was skipped because no matching call shows. Say what is known instead: "not seen in the trace", "searched, not read", "changed by a script, not listed".
+- **Keep it simple.** Show the request, then the result under it, then how the agent got there. Add no report, no explanatory prose, and no modes or toggles the reviewer has to learn. Use summary tiles only for the few things the reviewer checks first.
+
+## What AgentLens already shows
+
+The UI is one view of the trace page, and AgentLens frames it with the rest. Don't repeat any of this in the UI:
+
+- **The page's top bar:** the trace's name and ID, when it started, its duration, input and output tokens, cost, success or error, environment and topic.
+- **The Thread view:**
+  - the conversation with its model calls;
+  - the scores;
+  - usage per model: model, provider, calls, tool calls, tokens and cost;
+  - the tools used out of those available;
+  - the run details: agent, user, session, environment and IDs;
+  - the raw trace.
+- **The Spans view:** every step as a tree, with its full input, output and metadata, for debugging.
+- **The review around it:** status, assignee, decision and comment threads.
+
+Keep the model, timing, token and cost lines, the IDs, a generic list of every step and a raw-data viewer out of the UI. Show one of them only when the reviewer judges the trace by it, such as a cost cap the agent must respect, and then show it as part of that judgment, not in a header.
+
 ## Setup
 
 Once per repository. The UI folder is `agentlens/` at the repository root unless the user wants it elsewhere (then pass `--dir <path>` to every command).
@@ -51,21 +97,22 @@ Check whether `agentlens/<slug>/` exists:
 The source of truth is the agent's real traces.
 
 1. **Identify the agent.** Its slug, from the user or `list_agents`. The folder name must match it exactly.
-2. **Pick sample traces** with the MCP server. `list_traces` with its filters, so the sample covers what the agent really does:
+2. **Identify the reviewer** (see **Who the UI is for**): who reviews this agent's traces, what they decide, and the questions they bring. Then read what the agent is told in its repository: its instructions or system prompt, its skills, its tools, and the flow it is meant to follow. That is what the reviewer compares the run against.
+3. **Pick sample traces** with the MCP server. `list_traces` with its filters, so the sample covers what the agent really does:
    - old and new (`since`, `until`), since the shape changes as the agent changes;
    - with and without errors (`hasError`);
    - different kinds of request (`topic`, `name`), tenants (`tenant`) and environments;
    - several turns of one conversation (`sessionId`), when the agent is multi-turn.
 
-   Five to ten traces is usually enough. Keep only their ids: don't read their content through `get_trace` beyond what you need to pick them.
-3. **Pull them.**
+   Five to ten traces is usually enough. Include the agent's typical runs, long and messy ones too, not only the tidy ones: the page has to work on what the reviewer will really open. Keep only their ids: don't read their content through `get_trace` beyond what you need to pick them.
+4. **Pull them.**
 
    ```bash
    npx agentlens ui pull --agent support_bot --ids 3f2a…,9c41…,d144…
    ```
 
    They land in `agentlens/.agentlens/traces/<slug>/`. Without the MCP server, `--latest <1-50>` pulls the newest ones instead; ask the user for older ids too.
-4. **Read their shape, not their values.**
+5. **Read their shape, not their values.**
 
    ```bash
    npx agentlens ui shape --agent support_bot
@@ -93,10 +140,15 @@ What a UI receives is the contract `@linnify/agentlens-ui` types:
 
 Then reply with the proposal in a **single message** and wait for confirmation:
 
-1. **The types**, as code blocks.
-2. **Feedback fields.** If the user hasn't named them, propose the sections reviewers should be able to comment on. Prefer the parts that carry the agent's judgment (classifications, extracted values, generated text) over mechanical metadata. Each becomes `AgentFeedbackButton` for a section, or `AgentTextFeedback` for long generated text, with a stable `blockId` slug and a human label.
-3. **Display fields**, per surface:
-   - **Trace page:** the identifying input, then the output sections and how they render (cards, badges, tables, markdown), plus the model calls, tool calls and scores worth showing.
+1. **The reviewer:** who they are, what they decide, and the questions they bring, each with the section of the page that answers it.
+2. **The types**, as code blocks.
+3. **Feedback fields.** If the user hasn't named them, propose the sections reviewers should be able to comment on. Prefer the parts that carry the agent's judgment (classifications, extracted values, generated text) over mechanical metadata. Each becomes `AgentFeedbackButton` for a section, or `AgentTextFeedback` for long generated text, with a stable `blockId` slug and a human label.
+4. **Display fields**, per surface:
+   - **Trace page:**
+     - the request, then the result, and how each renders (Markdown, cards, badges, tables);
+     - then how the agent got there: its reasoning, the steps that get their own row, what folds into a light line, and what the agent was told, when the reviewer compares against it.
+
+     Leave out what AgentLens already shows.
    - **`input` cell:** the single most identifying input value.
    - **`output` cell:** a brief output summary.
    - **`evals` cell:** a compact score summary. Leave it out to keep AgentLens's default score cell.
@@ -162,8 +214,9 @@ The SDK repository's [`examples/agent-ui/support_bot`](https://github.com/linnif
 
 ### The trace page
 
-- Start with the identifying input, as a typed, scannable block. Never a raw JSON dump of the whole trace.
-- Then the confirmed output sections, built from the library's primitives (`Badge`, `Button`, `Collapsible`, `Input`, `ScrollArea`, `Separator`, `Table`, `Tabs`, `Tooltip` and their parts) and `cn`, all imported from `@linnify/agentlens-ui`.
+- Lay it out for the reviewer's questions, in the order they ask them, following **Who the UI is for**. Start with the request, as a typed, scannable block, then the result under it. Never a raw JSON dump of the whole trace.
+- Then how the agent got there. Its reasoning stays visible, the steps the reviewer asks about get their own rows, and routine steps fold into a light line that opens on click. Design for the typical run, not the tidiest: in a long run most steps are routine, and the page must stay readable when only a few rows stand out.
+- Build every section from the library's primitives (`Badge`, `Button`, `Collapsible`, `Input`, `ScrollArea`, `Separator`, `Table`, `Tabs`, `Tooltip` and their parts) and `cn`, all imported from `@linnify/agentlens-ui`.
 - Wire the confirmed feedback fields with `AgentFeedbackButton` and `AgentTextFeedback`, using the agreed `blockId`s and labels. They emit `data-feedback-block` and `data-feedback-highlight`, which AgentLens scrolls to. Never render those attributes yourself.
 - For scores, reuse `ScoreCard`, `ScoreGrid` and `DefaultScorePanel` before building new ones. For LangChain-shaped messages, use `getMessageRole` and `getMessageTextContent`.
 - A UI reads only the trace it is given: it never fetches, and never holds secrets, API keys or endpoints.
@@ -186,6 +239,7 @@ The SDK repository's [`examples/agent-ui/support_bot`](https://github.com/linnif
    - the light and dark themes.
 
    When the playground runs on another machine than the user's browser, start it with `--host`.
+4. **Read it as the reviewer.** In the playground, open the longest and messiest pulled trace. Answer each of the reviewer's questions from the page alone, without AgentLens's Thread or Spans view. Fix the gap when a question has no answer on the page, or when a row suggests more than the trace records. For an agent with long runs, also ask a second agent, one without your context, for a critical read from the reviewer's seat.
 
 Fix any failure before reporting success.
 
@@ -216,6 +270,8 @@ Each of these needs the Builder role in AgentLens, or an API key for the CLI.
 - **Change shared code only when a UI needs it**, and check that every UI importing it still builds and renders.
 - **Don't work around the contract.** If a UI needs something `@linnify/agentlens-ui` doesn't give it, raise it with the user.
 - **No comments** unless the project's conventions or the user ask for them. One that's needed explains why, or a constraint the code can't show; never what a line does.
+- **Don't repeat what AgentLens already shows:** model, timing, tokens, cost, IDs, the raw trace.
+- **Don't claim more than the trace records.** A step with no trace of it is "not seen", never "skipped" or "passed".
 - **If the traces are shallow,** keep the layout minimal but scannable. Don't pad it with placeholder sections.
 - **In improve mode, change only what was asked.**
 - **Don't push, activate or roll back** unless the user asks.
@@ -224,8 +280,9 @@ Each of these needs the Builder role in AgentLens, or an API key for the CLI.
 
 Report:
 
-1. The files created or changed.
-2. The agent's slug, and the version `agentlens ui build` printed.
-3. The feedback affordances (`blockId`s) added or changed.
-4. The type-check and build results, and what you checked in `agentlens ui dev --bundle`.
-5. What's left to ship: merging the change, so CI pushes it (or `agentlens ui push`, if the user asked for it), and the CI workflow if the repository doesn't have one yet.
+1. The reviewer the UI is for, and the questions it answers.
+2. The files created or changed.
+3. The agent's slug, and the version `agentlens ui build` printed.
+4. The feedback affordances (`blockId`s) added or changed.
+5. The type-check and build results, and what you checked in `agentlens ui dev --bundle`.
+6. What's left to ship: merging the change, so CI pushes it (or `agentlens ui push`, if the user asked for it), and the CI workflow if the repository doesn't have one yet.
