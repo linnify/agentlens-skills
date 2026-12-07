@@ -14,7 +14,7 @@ The MCP server reads reviews. Assigning, resolving, deciding and closing stay wi
 
 1. **Find the agent.** `list_agents` for its slug, and the code that implements it in the workspace.
 2. **Read the feedback.** `list_reviews` for the period the user names, or since the agent last changed. Start with the reviews closed as Needs improvement, then the open and reviewed ones with comments. `get_review` for each one's threads.
-3. **Read the traces behind them.** `get_trace` for the steps the comments point at. `get_observation` when you need the exact prompt a model was sent or what a tool returned. `list_traces` with `hasError: true` adds failures nobody reviewed yet.
+3. **Read the traces behind them.** `get_trace` for the steps the comments point at. `get_observation` when you need the exact prompt a model was sent or what a tool returned. `list_traces` with `status: "failed"` adds failed runs nobody reviewed yet.
 4. **Group by cause.** Six comments saying "quotes last year's prices" are one problem. Find the step where each problem starts (the instructions, the context the agent retrieved, a tool's result, the model's reasoning, the formatting) by reading the steps, not by guessing from the comment. Show the user one table and wait for their go-ahead:
 
    | Problem | Reviews and traces | Where it starts | Proposed fix |

@@ -39,7 +39,7 @@ What follows from that:
 
 The UI is one view of the trace page, and AgentLens frames it with the rest. Don't repeat any of this in the UI:
 
-- **The page's top bar:** the trace's name and ID, when it started, its duration, input and output tokens, cost, success or error, environment and topic.
+- **The page's top bar:** the trace's name and ID, when it started, its duration, input and output tokens, cost, its status (completed, failed, running or unfinished) and failed step count, environment and topic.
 - **The Thread view:**
   - the conversation with its model calls;
   - the scores;
@@ -100,7 +100,7 @@ The source of truth is the agent's real traces.
 2. **Identify the reviewer** (see **Who the UI is for**): who reviews this agent's traces, what they decide, and the questions they bring. Then read what the agent is told in its repository: its instructions or system prompt, its skills, its tools, and the flow it is meant to follow. That is what the reviewer compares the run against.
 3. **Pick sample traces** with the MCP server. `list_traces` with its filters, so the sample covers what the agent really does:
    - old and new (`since`, `until`), since the shape changes as the agent changes;
-   - with and without errors (`hasError`);
+   - failed runs, and finished runs with failed steps (`status`, `failedSteps`);
    - different kinds of request (`topic`, `name`), tenants (`tenant`) and environments;
    - several turns of one conversation (`sessionId`), when the agent is multi-turn.
 

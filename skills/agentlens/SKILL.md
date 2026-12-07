@@ -111,7 +111,7 @@ Every tool but the first two takes the agent's slug as `agent`.
 | Tools | For |
 | --- | --- |
 | `list_agents`, `list_organizations`, `get_agent` | The agents the user can open with their slugs, settings and members (their emails filter reviews by assignee) |
-| `list_traces` | An agent's traces, newest first, filtered by date, `name`, `sessionId`, `userId`, `environment`, `tenant`, `hasError`, `topic` (an id, or `"none"`) or a score |
+| `list_traces` | An agent's traces, newest first, filtered by date, `name`, `sessionId`, `userId`, `environment`, `tenant`, `status` (`completed`, `failed`, `running`, `unfinished`), `topic` (an id, or `"none"`) or a score |
 | `get_trace`, `get_observation` | One trace with its steps, topic, scores and review; one step's full payload |
 | `list_reviews`, `get_review` | Reviews by status and assignee; one review with its comment threads |
 | `list_topics`, `set_trace_topic` | [Topics](references/topics.md) |
