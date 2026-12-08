@@ -1,6 +1,6 @@
 # Agent UI
 
-An agent's UI is the React view AgentLens renders for that agent's traces: the trace page reviewers comment on, the agent's cells in the reviews table, and the session-turns rail. Without one, AgentLens shows its generic view.
+An agent's UI is the React view AgentLens renders for that agent's traces: the trace page reviewers comment on, the trace in an evaluation result's panel, the agent's cells in the reviews table, and the session-turns rail. Without one, AgentLens shows its generic view.
 
 The UI lives in the team's own repository, built with `@linnify/agentlens-ui` and the `agentlens` CLI (`@linnify/agentlens-cli`). `agentlens ui push` uploads it, and AgentLens keeps every pushed version per agent and renders the active one. A push activates its version for that agent: nothing has to be picked in AgentLens.
 
@@ -37,17 +37,16 @@ What follows from that:
 
 ## What AgentLens already shows
 
-The UI is one view of the trace page, and AgentLens frames it with the rest. Don't repeat any of this in the UI:
+The UI is the trace page's Trace view, and AgentLens frames it with the rest. Don't repeat any of this in the UI:
 
 - **The page's top bar:** the trace's name and ID, when it started, its duration, input and output tokens, cost, its status (completed, failed, running or unfinished) and failed step count, environment and topic.
-- **The Thread view:**
-  - the conversation with its model calls;
+- **Run details,** a popover in the top bar:
   - the scores;
   - usage per model: model, provider, calls, tool calls, tokens and cost;
   - the tools used out of those available;
-  - the run details: agent, user, session, environment and IDs;
+  - the run details: user, session, environment, source and IDs;
   - the raw trace.
-- **The Spans view:** every step as a tree, with its full input, output and metadata, for debugging.
+- **The Spans view:** every step as a tree, with its full input, output and metadata, and each model call as its prompt and every step's answer, for debugging.
 - **The review around it:** status, assignee, decision and comment threads.
 
 Keep the model, timing, token and cost lines, the IDs, a generic list of every step and a raw-data viewer out of the UI. Show one of them only when the reviewer judges the trace by it, such as a cost cap the agent must respect, and then show it as part of that judgment, not in a header.
@@ -239,7 +238,7 @@ The SDK repository's [`examples/agent-ui/support_bot`](https://github.com/linnif
    - the light and dark themes.
 
    When the playground runs on another machine than the user's browser, start it with `--host`.
-4. **Read it as the reviewer.** In the playground, open the longest and messiest pulled trace. Answer each of the reviewer's questions from the page alone, without AgentLens's Thread or Spans view. Fix the gap when a question has no answer on the page, or when a row suggests more than the trace records. For an agent with long runs, also ask a second agent, one without your context, for a critical read from the reviewer's seat.
+4. **Read it as the reviewer.** In the playground, open the longest and messiest pulled trace. Answer each of the reviewer's questions from the page alone, without AgentLens's Run details or Spans view. Fix the gap when a question has no answer on the page, or when a row suggests more than the trace records. For an agent with long runs, also ask a second agent, one without your context, for a critical read from the reviewer's seat.
 
 Fix any failure before reporting success.
 

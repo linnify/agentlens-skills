@@ -50,7 +50,7 @@ AgentLens is where domain experts review what an AI agent does. The agent sends 
 | Version | A named state of the agent (`v1.1`) with a note on what changed. Its configuration lives in the agent's repository, not in AgentLens. |
 | Evaluation | One run of a version on the Dataset, executed by the agent's own **harness**. An approved item passes when the new answer is the same as the expected one, an open item when the new answer fixes what the review flagged. |
 | Experiment | One run of the project's own local dataset against a change to the agent, started from a script. Each case is an item with its input, context, trace and scores. |
-| Agent UI | The React view AgentLens renders an agent's traces with, in reviews and the trace list. It lives in the team's repository, one folder per agent named by its slug, and is pushed with the `agentlens` CLI. AgentLens keeps every pushed version and renders the active one; without one, its generic view. |
+| Agent UI | The React view AgentLens renders an agent's traces with, in reviews, the trace list and evaluation results. It lives in the team's repository, one folder per agent named by its slug, and is pushed with the `agentlens` CLI. AgentLens keeps every pushed version and renders the active one; without one, its generic view. |
 
 Traces of experiments and evaluations stay out of the normal trace lists; they are reached through their experiment or evaluation.
 
