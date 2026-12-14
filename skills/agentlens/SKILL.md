@@ -1,7 +1,7 @@
 ---
 name: agentlens
 description: >-
-  Connect an AI agent to AgentLens and work with its data. Use when adding the AgentLens SDK (@linnify/agentlens-mastra, -langchain, -otel, -client, -pi) to an agent, sending scores such as 👍/👎 user feedback or automated checks, reading an agent's traces and reviews through the AgentLens MCP server to fix what reviewers flagged, filing traces under topics, trying a change to the agent against a local dataset as an experiment, building or running an evaluation harness and judging its results, deleting an end user's traces, or building the UI AgentLens renders an agent's traces with ("build the UI for my agent", "render my agent's traces", "improve the trace page") and pushing it with the agentlens CLI (@linnify/agentlens-ui, @linnify/agentlens-cli). Use it whenever a task mentions AgentLens, its SDK, its API key, its reviews, its experiments, its evaluations or an agent's UI.
+  Connect an AI agent to AgentLens and work with its data. Use when adding the AgentLens SDK (@linnify/agentlens-mastra, -langchain, -otel, -client, -pi) to an agent, sending scores such as 👍/👎 user feedback or automated checks, reading an agent's traces and reviews through the AgentLens MCP server to fix what reviewers flagged, filing traces under topics, setting the review criteria and agent type experts grade traces by, trying a change to the agent against a local dataset as an experiment, building or running an evaluation harness and judging its results, deleting an end user's traces, or building the UI AgentLens renders an agent's traces with ("build the UI for my agent", "render my agent's traces", "improve the trace page") and pushing it with the agentlens CLI (@linnify/agentlens-ui, @linnify/agentlens-cli). Use it whenever a task mentions AgentLens, its SDK, its API key, its reviews, its experiments, its evaluations or an agent's UI.
 allowed-tools:
   - WebFetch(domain:unpkg.com)
   - mcp__agentlens__list_organizations
@@ -14,6 +14,7 @@ allowed-tools:
   - mcp__agentlens__list_reviews
   - mcp__agentlens__get_review
   - mcp__agentlens__list_topics
+  - mcp__agentlens__get_review_criteria
   - mcp__agentlens__list_versions
   - mcp__agentlens__list_dataset_items
   - mcp__agentlens__get_dataset_item
@@ -103,8 +104,8 @@ A tool refuses what the user's role cannot do in the web app, with the role it n
 | Role | Can |
 | --- | --- |
 | Expert | Read reviews |
-| Builder | Everything an Expert can, plus traces, topics, the Dataset, versions, evaluations, experiments and the agent's UI |
-| Owner | Everything a Builder can, plus deciding evaluation results, moving Dataset items, and an agent's slug, retention and harness URL |
+| Builder | Everything an Expert can, plus traces, topics, the review criteria, the Dataset, versions, evaluations, experiments and the agent's UI |
+| Owner | Everything a Builder can, plus deciding evaluation results, moving Dataset items, setting the review criteria and agent type, and an agent's slug, retention and harness URL |
 
 Every tool but the first two takes the agent's slug as `agent`.
 
@@ -115,12 +116,13 @@ Every tool but the first two takes the agent's slug as `agent`.
 | `get_trace`, `get_observation` | One trace with its steps, topic, scores and review; one step's full payload |
 | `list_reviews`, `get_review` | Reviews by status and assignee; one review with its comment threads |
 | `list_topics`, `set_trace_topic` | [Topics](references/topics.md) |
+| `get_review_criteria`, `save_criterion`, `delete_criterion`, `set_agent_type` | [Reviews](references/reviews.md#the-criteria-experts-grade): the agent type and the criteria experts grade on every review; create, update or delete a criterion, set the type |
 | `create_experiment`, `update_experiment`, `list_experiments`, `get_experiment`, `list_experiment_items`, `compare_experiments`, `delete_experiment` | [Experiments](references/experiments.md) |
 | `list_versions`, `create_version`, `list_dataset_items`, `get_dataset_item`, `list_evaluations`, `get_evaluation`, `get_evaluation_result`, `start_evaluation`, `decide_evaluation_result`, `send_evaluation_result_to_expert`, `approve_dataset_item`, `reopen_dataset_item`, `drop_dataset_items` | [Evaluations](references/evaluations.md) |
 | `save_agent` | Creates or updates an agent, including its harness URL |
 | `list_agent_ui_versions`, `activate_agent_ui` | [Agent UI](references/agent-ui.md): the pushed versions of an agent's UI; which one is active, or none |
 
-Tools that write change what the whole team sees. Confirm with the user before `save_agent` (a new slug sends new traces elsewhere), `start_evaluation`, `create_version`, `decide_evaluation_result`, `send_evaluation_result_to_expert`, the three Dataset item tools, `delete_experiment` and `activate_agent_ui`. `create_experiment`, `update_experiment` and `set_trace_topic` are part of the tasks that use them.
+Tools that write change what the whole team sees. Confirm with the user before `save_agent` (a new slug sends new traces elsewhere), `start_evaluation`, `create_version`, `decide_evaluation_result`, `send_evaluation_result_to_expert`, the three Dataset item tools, `delete_experiment`, `activate_agent_ui`, `save_criterion`, `delete_criterion` and `set_agent_type`. `create_experiment`, `update_experiment` and `set_trace_topic` are part of the tasks that use them.
 
 Without the MCP server, AgentLens returns an agent's latest traces with the API key:
 
