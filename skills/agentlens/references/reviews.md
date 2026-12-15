@@ -12,9 +12,9 @@ The MCP server reads reviews. Assigning, resolving, deciding and closing stay wi
 
 ## The criteria experts grade
 
-Each review is also a scorecard: the expert grades the trace on each of the agent's criteria, pass/fail or a rating from 1 to 5 where 3 or more passes, and on a failed one can write what should have happened, which becomes the expected output. A criterion applies to every topic or only to the ones it names. The agent type (`SINGLE_TURN`, `CONVERSATIONAL` or `CODING`) decides what a trace is graded on: its input and answer, each turn with the conversation so far, or the instruction and the code change it made.
+In each review the expert also grades the trace on each of the agent's criteria, in the review's **Criteria** panel: pass/fail or a rating from 1 to 5 where 3 or more passes. On a failed one they can write what should have happened, which becomes the expected output. A criterion with **Open feedback** on (`requiresSolution`) makes that fix required, and lets the expert add optional feedback on a passed one. A criterion applies to every topic or only to the ones it names. The agent type (`SINGLE_TURN`, `CONVERSATIONAL` or `CODING`) decides what a trace is graded on: its input and answer, each turn with the conversation so far, or the instruction and the code change it made.
 
-`get_review_criteria` returns the type and the criteria. An owner sets them under **Settings → Template** and **Settings → Criteria**, or over MCP: propose the type and each criterion (a name up to 60 characters, what the expert checks in up to 300, the scale, whether a failure asks what should have happened, and its topics from `list_topics`), then call `set_agent_type` and `save_criterion` once the user agrees. `save_criterion` with a criterion's id changes only the fields sent; `delete_criterion` removes one.
+`get_review_criteria` returns the type and the criteria. An owner sets them under **Settings → Template** and **Settings → Criteria**, or over MCP: propose the type and each criterion (a name up to 60 characters, what the expert checks in up to 300, the scale, whether it has open feedback, and its topics from `list_topics`), then call `set_agent_type` and `save_criterion` once the user agrees. `save_criterion` with a criterion's id changes only the fields sent; `delete_criterion` removes one.
 
 ## Fixing the agent from its reviews
 
