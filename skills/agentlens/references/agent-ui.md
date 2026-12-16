@@ -39,12 +39,12 @@ What follows from that:
 
 The UI is the trace page's Trace view, and AgentLens frames it with the rest. Don't repeat any of this in the UI:
 
-- **The page's top bar:** the trace's name and ID, when it started, its duration, input and output tokens, cost, its status (completed, failed, running or unfinished) and failed step count, environment and topic.
-- **Run details,** a popover in the top bar:
+- **The trace header:** the trace's ID, its review status and expert, and the review actions; under them, the run's status (completed, failed, running or unfinished) and failed step count, environment, when it started, its duration, tokens, cost, its session turn and its task.
+- **The Details view,** a tab next to the Trace view:
   - the scores;
   - usage per model: model, provider, calls, tool calls, tokens and cost;
   - the tools used out of those available;
-  - the run details: user, session, environment, source and IDs;
+  - the run's IDs: trace, run, thread, resource, session, user, tenant, environment and source;
   - the raw trace.
 - **The Spans view:** every step as a tree, with its full input, output and metadata, and each model call as its prompt and every step's answer, for debugging.
 - **The review around it:** status, assignee, decision and comment threads.
@@ -100,7 +100,7 @@ The source of truth is the agent's real traces.
 3. **Pick sample traces** with the MCP server. `list_traces` with its filters, so the sample covers what the agent really does:
    - old and new (`since`, `until`), since the shape changes as the agent changes;
    - failed runs, and finished runs with failed steps (`status`, `failedSteps`);
-   - different kinds of request (`topic`, `name`), tenants (`tenant`) and environments;
+   - different kinds of request (`task`, `name`), tenants (`tenant`) and environments;
    - several turns of one conversation (`sessionId`), when the agent is multi-turn.
 
    Five to ten traces is usually enough. Include the agent's typical runs, long and messy ones too, not only the tidy ones: the page has to work on what the reviewer will really open. Keep only their ids: don't read their content through `get_trace` beyond what you need to pick them.
@@ -238,7 +238,7 @@ The SDK repository's [`examples/agent-ui/support_bot`](https://github.com/linnif
    - the light and dark themes.
 
    When the playground runs on another machine than the user's browser, start it with `--host`.
-4. **Read it as the reviewer.** In the playground, open the longest and messiest pulled trace. Answer each of the reviewer's questions from the page alone, without AgentLens's Run details or Spans view. Fix the gap when a question has no answer on the page, or when a row suggests more than the trace records. For an agent with long runs, also ask a second agent, one without your context, for a critical read from the reviewer's seat.
+4. **Read it as the reviewer.** In the playground, open the longest and messiest pulled trace. Answer each of the reviewer's questions from the page alone, without AgentLens's Details or Spans view. Fix the gap when a question has no answer on the page, or when a row suggests more than the trace records. For an agent with long runs, also ask a second agent, one without your context, for a critical read from the reviewer's seat.
 
 Fix any failure before reporting success.
 
