@@ -114,7 +114,7 @@ Every tool but the first two takes the agent's slug as `agent`.
 | --- | --- |
 | `list_agents`, `list_organizations`, `get_agent` | The agents the user can open with their slugs, settings and members (their emails filter reviews by assignee) |
 | `list_traces` | An agent's traces, newest first, filtered by date, `name`, `sessionId`, `userId`, `environment`, `tenant`, `status` (`completed`, `failed`, `running`, `unfinished`), `topic` (an id, or `"none"`) or a score |
-| `get_trace`, `get_observation`, `search_trace` | One trace with its topic, scores and review, and its steps as an outline numbered `#1`, `#2`… (the focused view of the **Spans** tab; `view: "all"` for every framework span); one step's full payload by its `#ref`; where a text appears across every step |
+| `get_trace`, `get_observation`, `search_trace` | One trace with its topic, scores and review, and its steps as an outline numbered `#1`, `#2`…, without the framework's own spans (`view: "all"` lists them too); one step's full payload by its `#ref`; where a text appears across every step |
 | `list_reviews`, `get_review` | Reviews by status and assignee; one review with its comment threads |
 | `list_topics`, `set_trace_topic` | [Topics](references/topics.md) |
 | `get_review_criteria`, `save_criterion`, `delete_criterion`, `set_agent_type` | [Reviews](references/reviews.md#the-criteria-experts-grade): the agent type and the criteria experts grade on every review; create, update or delete a criterion, set the type |
