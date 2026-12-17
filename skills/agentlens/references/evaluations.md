@@ -7,7 +7,7 @@ An evaluation runs one version of the agent on its Dataset, the cases experts re
 | **Approved**: its output is the expected answer | Did the change break something that worked? | The new answer is the same as the expected one |
 | **Open**: a review flagged its output | Did the change fix what the expert flagged? | The new answer fixes what the comments and failed criteria point at |
 
-AgentLens does not run the agent. The project's **harness** does: a service or script that has the agent's code and the configuration of each version. It claims the evaluation, runs every item, reports each result and may decide it. A result it leaves undecided is decided by a person, in AgentLens or through you. Evaluation tools need the Builder role; deciding a result and moving a Dataset item need the Owner role.
+AgentLens does not run the agent. The project's **harness** does: a service or script that has the agent's code and pulls the version it evaluates from AgentLens. It claims the evaluation, runs every item, reports each result and may decide it. A result it leaves undecided is decided by a person, in AgentLens or through you. Evaluation tools need the Builder role; deciding a result and moving a Dataset item need the Owner role.
 
 ## Building the harness
 
@@ -15,6 +15,7 @@ Use the client from `@linnify/agentlens-client` (or the Mastra and LangChain pac
 
 ```ts
 import { AgentLensClient, EvaluationTakenError, parseEvaluationWebhook } from '@linnify/agentlens-client';
+import { RequestContext } from '@mastra/core/request-context';
 
 const client = new AgentLensClient();
 
@@ -27,17 +28,20 @@ export const runEvaluation = async (evaluationId: string) => {
     throw error;
   }
 
-  const version = loadVersion(run.version);
-  if (!version) {
-    await run.fail(`No configuration for ${run.version}`);
+  try {
+    await client.versions.get({ agent: run.agent, name: run.version });
+  } catch (error) {
+    await run.fail(error); // e.g. the version was deleted
     return;
   }
 
   for (const item of run.items) {
     const result = run.result(item);
     try {
-      const answer = await version.agent.generate(toMessages(item), {
-        tracingOptions: { traceId: result.traceId, metadata: { ...run.metadata } },
+      // supportBot is built with AgentLensVersions: run.metadata makes it run run.version
+      const answer = await supportBot.generate(toMessages(item), {
+        requestContext: new RequestContext(Object.entries(run.metadata)),
+        tracingOptions: { traceId: result.traceId },
       });
       if (item.expected) {
         const same = await sameAnswer(item.expected.outputText, answer.text); // 'same', 'different' or 'unsure'
@@ -64,10 +68,10 @@ app.post('/agentlens/evaluations', async (req, res) => {
 
 - **The webhook is an optional notice.** When the agent has a harness URL, AgentLens posts `{ type: 'evaluation.created', evaluationId, agent, version, items }` to it once. Answer `2xx` at once and run in the background. Its answer never changes the evaluation: with no URL, or when the post fails, the evaluation stays pending and the harness is started by hand with the id, so give the project a command for that (`pnpm run evaluate <evaluationId>`).
 - **`start()` claims the evaluation** with the organization's API key. There is no webhook secret: a forged notice names an evaluation the claim refuses. One harness gets the claim; another gets `EvaluationTakenError`.
-- **A version is configuration in the repository.** `run.version` is the version's name in AgentLens. Map it to a saved copy of the agent's model, effort, instructions and skills (a folder per version, a tag or a commit), never to whatever is checked out. Fail the run with `run.fail()` when the version is unknown.
+- **The version is in AgentLens.** `run.version` is its name. Pull it before the items, `client.versions.get({ agent: run.agent, name: run.version })`, and fail the run with `run.fail(error)` when the pull fails, so a deleted version fails once instead of on every item. Then run each item on it: a Mastra agent built with `AgentLensVersions` takes `run.metadata` as its request context; any other agent is built from the pulled version ([Versions](versions.md)). Never run whatever prompt is checked out.
 - **Each item carries what the run needs:** `itemId`, `status` (`APPROVED` or `OPEN`), `task` (its name, or null), the `context` it ran in (`tenant`, `userId`, `sessionId`, `environment`, `metadata`), the conversation `history` before it, its `input` and `inputText`, and either `expected` (the approved `output`, `outputText` and the `tools` it called) or `feedback` (the reviewed `output`, the review's `threads` and the `failedCriteria`). It is frozen when the evaluation is created.
 - **Run the item as the original ran:** the same tenant and user, the history replayed, on a new session, so that the first run's memory does not leak in.
-- **The trace must carry the evaluation's id:** `{ ...run.metadata }` in Mastra's `tracingOptions.metadata` or LangChain's run `metadata`, `withEvaluation(run.id, () => …)` in OpenTelemetry, `AGENTLENS_EVALUATION_ID` for pi. The result's report also marks its trace as the evaluation's, so the id on the spans is what keeps the trace out of the live traces when the report never arrives. `run.result(item)` fixes the trace id before the run; `result.setTrace(traceId)` moves it when the framework picks the id.
+- **The trace must carry the evaluation's id and the version's name.** `run.metadata` is `{ agentlensEvaluationId, agentlensVersion }`: put it in the request context of a Mastra agent built with `AgentLensVersions` (or in `tracingOptions.metadata` of one without), or in LangChain's run `metadata`; `withEvaluation(run.id, () => withVersion(run.version, () => …))` in OpenTelemetry; `AGENTLENS_EVALUATION_ID` and `AGENTLENS_VERSION` for pi. The result's report also marks its trace as the evaluation's, so the id on the spans is what keeps the trace out of the live traces when the report never arrives. `run.result(item)` fixes the trace id before the run; `result.setTrace(traceId)` moves it when the framework picks the id.
 - **The run's trace is a new one.** Never pass `item.itemId`, `expected.traceId` or `feedback.traceId` as the run's trace id: AgentLens refuses a report, spans and scores that name a reviewed trace or a Dataset item's trace, with "A run cannot take a reviewed trace or a Dataset item's trace; use the trace id of the run itself".
 - **Decide approved items only when the check is reliable.** Compare what matters, not the wording: the same facts, the same decision, the same actions (a ticket opened, a handover). Answers are free text and ids differ on every run, so an exact match fails everything. When the check is unsure, leave the result undecided.
 - **Never decide an open item.** AgentLens refuses it: passing an open item lets an owner approve it, which makes that answer the expected one for every later evaluation. Give it a hint score instead.
@@ -96,9 +100,9 @@ Then set the harness's address on the agent: an owner sets it in the agent's set
 ## Improving the agent from its Dataset
 
 1. `list_dataset_items` with `status: "OPEN"`, and `get_dataset_item` for each one's input, original output and review feedback.
-2. Group them by cause and propose the fixes, as in [Reviews](reviews.md). Change the model, effort, instructions or skills in the repository.
-3. Try the change on the project's own dataset first, when it has one: [Experiments](experiments.md).
-4. Save a new version, run an evaluation of it, and judge the undecided results.
+2. Group them by cause and propose the fixes, as in [Reviews](reviews.md). A fix to the instructions, skills or model is a new version in AgentLens when the agent pulls its versions ([Versions](versions.md)); anything else is a change to the code.
+3. Try the change on the project's own dataset first, when it has one, as an experiment version: [Experiments](experiments.md).
+4. Make the new version, run an evaluation of it, and judge the undecided results.
 5. Report the open items that now pass, and every approved item that failed: a regression is the price of the change, and whether to pay it is the user's call.
 
 ## Check it in AgentLens

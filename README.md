@@ -7,6 +7,7 @@ Skills that teach coding agents (Claude Code, Cursor, Codex and others) to conne
 | Section | Your coding agent can |
 | --- | --- |
 | Integration | Add the AgentLens SDK to a Mastra, LangChain/LangGraph, pi or OpenTelemetry agent, then run it and check the trace in AgentLens |
+| Versions | Run your agent on the version AgentLens holds (its model, instructions and skills), with each trace showing which version ran |
 | Scores | Send 👍/👎 feedback, ratings and automated checks on traces |
 | Reviews | Read what reviewers said about the agent, find the causes and fix them |
 | Tasks | Add the traces that try no task to the tasks your team defined |
