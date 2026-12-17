@@ -118,7 +118,7 @@ An agent that keeps its prompt and skills in the repository gets its first versi
 ## Check it in AgentLens
 
 1. Run the agent once naming no version, and once naming another one.
-2. In **Traces**, the **Version** column shows the version each trace ran: the `production` version's, then the one named. A name with a dashed icon isn't one of the agent's versions. The **Version** filter (`?version=v1.5`) lists one version's traces, and a version's page links its count ("2 traces") there. Over MCP, `list_versions` gives each version's trace count.
+2. In **Traces**, the **Version** column shows the version each trace ran: the `production` version's, then the one named. A name with a dashed icon isn't one of the agent's versions. The **Version** filter (`?version=v1.5`) lists one version's traces, and a version's page links its count ("2 traces") there. Over MCP, `list_traces` takes the same `version` filter and every trace carries its `version`; `list_versions` gives each version's trace count.
 3. When a run fails before the model is called, read the error:
 
 | Error or log | Fix |
