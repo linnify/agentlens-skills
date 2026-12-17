@@ -80,10 +80,15 @@ Every span the provider starts is sent. AgentLens reads only the `agentlens.*` a
 | `OBSERVATION_COST` | generations | `{ "input", "output", "total" }` in USD. Leave it out and AgentLens prices known models from the usage |
 | `OBSERVATION_METADATA` | any span | a JSON object |
 | `TRACE_USER_ID`, `TRACE_SESSION_ID`, `TRACE_TENANT`, `TRACE_ENVIRONMENT` | the root span | strings |
+| `TRACE_VERSION` | every span; `withVersion()` sets it | the name of the [version](versions.md) that ran, e.g. `v1.5` |
 
 - A span ended with `SpanStatusCode.ERROR` marks that step as failed, with its message. The trace fails only when its root span ends that way; a failed step inside a run that finished counts in its failed steps.
 - To send a trace to another agent, start its root span inside `withAgent('billing_bot', () => tracer.startActiveSpan(…))`. A root started outside it, such as an HTTP server span, keeps the default agent and the trace splits in two.
 - Short-lived processes: `await provider.forceFlush()` before exiting.
+
+## Running on a version AgentLens holds
+
+An agent can pull its model, instructions and skills from AgentLens when it runs, instead of keeping them in the repository, and each trace then carries the name of the version that ran it: [Versions](versions.md).
 
 ## Runs of an experiment or an evaluation
 
