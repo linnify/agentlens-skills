@@ -17,6 +17,10 @@ allowed-tools:
   - mcp__agentlens__list_tasks
   - mcp__agentlens__get_review_criteria
   - mcp__agentlens__list_versions
+  - mcp__agentlens__get_version
+  - mcp__agentlens__get_instructions
+  - mcp__agentlens__list_skills
+  - mcp__agentlens__get_skill
   - mcp__agentlens__list_dataset_items
   - mcp__agentlens__get_dataset_item
   - mcp__agentlens__list_evaluations
@@ -67,7 +71,7 @@ Traces of experiments and evaluations stay out of the normal trace lists; they a
 ## Sections
 
 - [Integration](references/integration.md): adding the SDK to a Mastra, LangChain/LangGraph, pi or OpenTelemetry agent, and checking its traces in AgentLens.
-- [Versions](references/versions.md): running the agent on the version AgentLens holds (its model, instructions and skills) and stamping each trace with it.
+- [Versions](references/versions.md): running the agent on the version AgentLens holds (its model, instructions and skills), stamping each trace with it, and making new versions.
 - [Scores](references/scores.md): user feedback and automated checks on traces.
 - [Reviews](references/reviews.md): reading what reviewers said and fixing the agent.
 - [Tasks](references/tasks.md): adding traces that try no task to the agent's tasks.
@@ -122,11 +126,12 @@ Every tool but the first two takes the agent's slug as `agent`.
 | `list_tasks`, `set_trace_task` | [Tasks](references/tasks.md) |
 | `get_review_criteria`, `save_criterion`, `delete_criterion`, `set_agent_type` | [Reviews](references/reviews.md#the-criteria-experts-grade): the agent type and the criteria experts grade on every review; create, update or delete a criterion, set the type |
 | `create_experiment`, `update_experiment`, `list_experiments`, `get_experiment`, `list_experiment_items`, `compare_experiments`, `delete_experiment` | [Experiments](references/experiments.md) |
-| `list_versions`, `create_version`, `list_dataset_items`, `get_dataset_item`, `list_evaluations`, `get_evaluation`, `get_evaluation_result`, `start_evaluation`, `decide_evaluation_result`, `send_evaluation_result_to_expert`, `approve_dataset_item`, `reopen_dataset_item`, `drop_dataset_items` | [Evaluations](references/evaluations.md) |
+| `list_versions`, `get_version`, `create_version`, `add_label`, `remove_label`, `get_instructions`, `create_instructions_version`, `list_skills`, `get_skill`, `create_skill_version` | [Versions](references/versions.md#making-a-version): the agent's versions as the SDK pulls them, their numbered instructions and skills, and labels other than `production` |
+| `list_dataset_items`, `get_dataset_item`, `list_evaluations`, `get_evaluation`, `get_evaluation_result`, `start_evaluation`, `decide_evaluation_result`, `send_evaluation_result_to_expert`, `approve_dataset_item`, `reopen_dataset_item`, `drop_dataset_items` | [Evaluations](references/evaluations.md) |
 | `save_agent` | Creates or updates an agent, including its harness URL |
 | `list_agent_ui_versions`, `activate_agent_ui` | [Agent UI](references/agent-ui.md): the pushed versions of an agent's UI; which one is active, or none |
 
-Tools that write change what the whole team sees. Confirm with the user before `save_agent` (a new slug sends new traces elsewhere), `start_evaluation`, `create_version`, `decide_evaluation_result`, `send_evaluation_result_to_expert`, the three Dataset item tools, `delete_experiment`, `activate_agent_ui`, `save_criterion`, `delete_criterion` and `set_agent_type`. `create_experiment`, `update_experiment` and `set_trace_task` are part of the work that uses them.
+Tools that write change what the whole team sees. Confirm with the user before `save_agent` (a new slug sends new traces elsewhere), `start_evaluation`, `create_instructions_version`, `create_skill_version`, `create_version`, `add_label`, `remove_label`, `decide_evaluation_result`, `send_evaluation_result_to_expert`, the three Dataset item tools, `delete_experiment`, `activate_agent_ui`, `save_criterion`, `delete_criterion` and `set_agent_type`. `create_experiment`, `update_experiment` and `set_trace_task` are part of the work that uses them.
 
 Without the MCP server, AgentLens returns an agent's latest traces with the API key:
 

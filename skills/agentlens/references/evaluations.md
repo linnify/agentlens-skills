@@ -83,11 +83,10 @@ Then set the harness's address on the agent: an owner sets it in the agent's set
 
 ## Running an evaluation
 
-1. **Save the version** in the repository, the way the project's harness reads it.
-2. **Create it in AgentLens** when it isn't in `list_versions`: `create_version` with its `name` and a `note` on what changed.
-3. **Start it.** `start_evaluation` with the `version` name runs every Approved and Open item; `items` limits it to the Dataset item ids you list. It returns the evaluation's id and `webhookError` when the notice did not reach the harness; start the harness by hand with the id then.
-4. **Follow it.** `get_evaluation` with the `id`: `status` goes from `PENDING` (waiting for a harness) to `IN_PROGRESS`, then `DONE` or `FAILED`; `reported` counts the items reported so far and `error` says why a run failed.
-5. **Read the results.** The counts of passed, failed and undecided for approved and open items. A failed approved item is a regression: `get_evaluation_result` with the `evaluation` and the `item` shows the input, the expected answer, the new answer and the harness's scores with their reasons.
+1. **Pick the version.** `list_versions` gives each version's name and latest evaluation. A change that isn't in a version yet becomes one first: [Making a version](versions.md#making-a-version).
+2. **Start it.** `start_evaluation` with the `version` name runs every Approved and Open item; `items` limits it to the Dataset item ids you list. It returns the evaluation's id and `webhookError` when the notice did not reach the harness; start the harness by hand with the id then. In the web app, **New evaluation** (on **Evaluations** or a version's page, or **Create and evaluate** at the end of **New version**) picks the version and the items.
+3. **Follow it.** `get_evaluation` with the `id`: `status` goes from `PENDING` (waiting for a harness) to `IN_PROGRESS`, then `DONE` or `FAILED`; `reported` counts the items reported so far and `error` says why a run failed.
+4. **Read the results.** The counts of passed, failed and undecided for approved and open items. A failed approved item is a regression: `get_evaluation_result` with the `evaluation` and the `item` shows the input, the expected answer, the new answer and the harness's scores with their reasons.
 
 ## Judging what the harness left undecided
 

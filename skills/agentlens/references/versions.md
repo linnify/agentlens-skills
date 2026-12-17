@@ -1,6 +1,6 @@
 # Versions
 
-A version is a setup of the agent that AgentLens holds: a model with its settings, one instructions version and a set of skill versions. The agent pulls a version when it runs, instead of keeping its prompt and skills in the repository, and each trace carries the name of the version that ran it. Evaluations run a version; an experiment can run a version of its own ([Experiments](experiments.md#experiment-versions)).
+A version is a setup of the agent that AgentLens holds: a model with its settings, one instructions version and a set of skill versions. The agent pulls a version when it runs, instead of keeping its prompt and skills in the repository, and each trace carries the name of the version that ran it. Evaluations run a version; an experiment can run a version of its own ([Experiments](experiments.md#experiment-versions)). People make versions on the **Versions**, **Instructions** and **Skills** pages, and you make them over MCP ([Making a version](#making-a-version)).
 
 | Field | |
 | --- | --- |
@@ -90,10 +90,35 @@ Pull the version with the client, build the agent from it, and send its name wit
 
 Send the resolved `version.name`, never the label. An experiment version has no name, so its traces carry none and show with their experiment.
 
+## Making a version
+
+A version is made in AgentLens, not in the repository: its instructions and skills first, then the version that picks them. Each tool needs the Builder role, and each one that writes is the user's call.
+
+| In the web app | Over MCP |
+| --- | --- |
+| **Instructions** → **New instructions version** | `create_instructions_version` with the full `text` and a `note` on what changed (required after #1). Text the same as the latest number is refused |
+| **Skills** → **New skill** uploads a `SKILL.md` or a zipped skill folder; a skill's page has **Upload #N** for its next number and **Download #N** as a zip | `create_skill_version` with the folder's `files` (`{ path, content, encoding? }`, `SKILL.md` at its root with `name` and `description` in its frontmatter) and a `note`. Files the same as the latest number are refused |
+| **Versions** → **New version**, in three steps: **Model**, **Instructions and skills** (it takes the latest instructions; tick the skills), **Name**; then **Create version**, or **Create and evaluate** to open New evaluation on it | `create_version` with `name`, `description`, `model` (`{ id, effort?, maxOutputTokens?, temperature?, topP?, params? }`, the provider worked out from the id) and `skills` (their names). It takes the latest instructions and each skill's latest number |
+| A version's page: **Promote to production**, **Add label**, and the ⋯ menu with **New version from v1.5** and **Delete version** | `add_label` and `remove_label`, for any label but `production` |
+
+- **`production` moves only through Promote to production** in the web app: `add_label` and `remove_label` refuse it. A new version has no label, so it runs only where a request names it until a person promotes it: give the user its page.
+- A version never changes after it is created, except its description. New instructions or skill files reach the agent only through a new version.
+- Read before you write: `list_versions` (each version's model, instructions and skill numbers, labels, trace count and latest evaluation), `get_version` (by `name` or `label`, production by default, as the SDK pulls it; `includeFiles` adds the skills' contents), `get_instructions` and `get_skill` (the latest number, or the `number` you pass, with the versions using it) and `list_skills`.
+
+### Moving an agent onto versions
+
+An agent that keeps its prompt and skills in the repository gets its first version from them:
+
+1. `create_instructions_version` with the prompt as it is, each value the code fills in at run time written as a `{{placeholder}}`.
+2. `create_skill_version` with each skill folder.
+3. `create_version` named `v1.0` with the model and effort the code uses, and those skills.
+4. Ask the user to promote it: **Versions** → `v1.0` → **Promote to production**.
+5. Switch the code to pull it ([Pulling a version](#pulling-a-version)), run it once and check the trace shows `v1.0`. Then remove the prompt and skill files from the repository.
+
 ## Check it in AgentLens
 
 1. Run the agent once naming no version, and once naming another one.
-2. Each trace shows the name of the version that ran: the `production` version's, then the one named.
+2. In **Traces**, the **Version** column shows the version each trace ran: the `production` version's, then the one named. A name with a dashed icon isn't one of the agent's versions. The **Version** filter (`?version=v1.5`) lists one version's traces, and a version's page links its count ("2 traces") there. Over MCP, `list_versions` gives each version's trace count.
 3. When a run fails before the model is called, read the error:
 
 | Error or log | Fix |
