@@ -33,8 +33,8 @@ As a Claude Code plugin:
 
 ## Before you start
 
-- **An API key.** An owner of your AgentLens organization creates one under **Settings → API Keys**. It serves every agent of the organization. Set it as `AGENTLENS_API_KEY`.
-- **An agent.** Create it under **Settings → Agents**. Its slug (`support_bot`) is how your code names it.
+- **An API key.** An owner of your AgentLens organization creates one under **Settings → API keys**. It serves every agent of the organization. Set it as `AGENTLENS_API_KEY`.
+- **An agent.** Create it under **Settings → Agents**. Its slug, shown in AgentLens as its **Identifier** (`support_bot`), is how your code names it.
 - **The MCP server**, so your coding agent can read traces and reviews and run experiments and evaluations: `https://agentlens.tech/api/mcp`. You sign in to it with your AgentLens account, and the coding agent works with your role. The skill shows how to connect it.
 
 ## Contributing

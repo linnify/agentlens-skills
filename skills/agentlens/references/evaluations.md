@@ -79,26 +79,26 @@ app.post('/agentlens/evaluations', async (req, res) => {
 - `result.score()` scores the result's trace with `source: 'harness'`. `result.fail(error)` records an item that could not run: it counts as failed, with the error shown. An item the harness never reported fails the same way when the run finishes.
 - **Report at least every 15 minutes.** Every result created, decided or failed is sent within seconds and counts as a report; scores do not. A run fails when nothing is reported for 15 minutes, for example one item that runs longer than that with no other result reported in the meantime, and later reports are refused.
 
-Then set the harness's address on the agent: an owner sets it in the agent's settings with **Edit harness**, or `save_agent` sets `harnessWebhookUrl` over MCP once the user confirms (`null` removes it).
+Then set the harness's address on the agent: an owner sets it under the agent's **Settings → Harness** with **Edit harness**, or `save_agent` sets `harnessWebhookUrl` over MCP once the user confirms (`null` removes it).
 
 ## Running an evaluation
 
 1. **Pick the version.** `list_versions` gives each version's name and latest evaluation. A change that isn't in a version yet becomes one first: [Making a version](versions.md#making-a-version).
 2. **Start it.** `start_evaluation` with the `version` name runs every Approved and Open item; `items` limits it to the Dataset item ids you list. It returns the evaluation's id and `webhookError` when the notice did not reach the harness; start the harness by hand with the id then. In the web app, **New evaluation** (on **Evaluations** or a version's page, or **Create and evaluate** at the end of **New version**) picks the version and the items.
-3. **Follow it.** `get_evaluation` with the `id`: `status` goes from `PENDING` (waiting for a harness) to `IN_PROGRESS`, then `DONE` or `FAILED`; `reported` counts the items reported so far and `error` says why a run failed.
-4. **Read the results.** The counts of passed, failed and undecided for approved and open items. A failed approved item is a regression: `get_evaluation_result` with the `evaluation` and the `item` shows the input, the expected answer, the new answer and the harness's scores with their reasons.
+3. **Follow it.** `get_evaluation` with the `id`: `status` goes from `PENDING` (waiting for a harness) to `IN_PROGRESS`, then `DONE` or `FAILED`; `reported` counts the results reported so far (a result is reported once it has an outcome, a trace or an error); `error` says why a run failed. An evaluation still `PENDING` with a `webhookError` never reached the harness: AgentLens shows it as **Could not start**, and it waits for the harness to be started by hand with its id.
+4. **Read the results.** The counts of passed, failed and undecided for approved and open items. `failed` counts only results decided as failed, which includes an item the harness could not run; a result nobody has decided is undecided, never failed. A failed approved item is a regression: `get_evaluation_result` with the `evaluation` and the `item` shows the input, the expected answer, the new answer and the harness's scores with their reasons. In the web app, an evaluation's **Approved failed** filter lists the regressions, and a version's page shows its latest evaluation with a link to them (**2 approved items failed**).
 
 ## Judging what the harness left undecided
 
 1. `get_evaluation` with `result: "UNDECIDED"`.
 2. For each one, `get_evaluation_result`: `howToJudge`, the input and history, the new run's output and scores, and the expected answer (approved item) or the original output with the review's threads and failed criteria (open item). `get_trace` on `evalTraceId` when the answer alone doesn't settle it, such as whether a tool was called.
 3. Show the user one table and wait for their go-ahead: the item, your verdict, and the reason in one sentence, quoting the answer.
-4. `decide_evaluation_result` with `outcome: "PASSED"` or `"FAILED"` for the ones they agree with. A decision cannot be changed. For a result that needs the expert's eye, `send_evaluation_result_to_expert` with the expert's email and a note.
+4. `decide_evaluation_result` with `outcome: "PASSED"` or `"FAILED"` for the ones they agree with. A decision cannot be changed. For a result that needs the expert's eye, `send_evaluation_result_to_expert` with the expert's email and a note. In the web app, an owner does the same on the result with **Mark as passed**, **Mark as failed** and **Send to an expert**.
 5. An open item that passed can become an expected answer: `approve_dataset_item` with its id, once the user confirms. It is refused for an open item that has not passed an evaluation.
 
 ## Improving the agent from its Dataset
 
-1. `list_dataset_items` with `status: "OPEN"`, and `get_dataset_item` for each one's input, original output and review feedback.
+1. `list_dataset_items` with `status: "OPEN"`, each with its result in the latest evaluation that reported it or is still running it, and `get_dataset_item` for each one's input, original output and review feedback.
 2. Group them by cause and propose the fixes, as in [Reviews](reviews.md). A fix to the instructions, skills or model is a new version in AgentLens when the agent pulls its versions ([Versions](versions.md)); anything else is a change to the code.
 3. Try the change on the project's own dataset first, when it has one, as an experiment version: [Experiments](experiments.md).
 4. Make the new version, run an evaluation of it, and judge the undecided results.
