@@ -40,7 +40,7 @@ AgentLens is where domain experts review what an AI agent does. The agent sends 
 
 | Concept | What it is |
 | --- | --- |
-| Organization | A team's workspace: its agents, members and API keys. |
+| Organization | A team's workspace: its agents, members and API keys. AgentLens support adds its members (support@agentlens.tech, with each person's name, email and role); nobody adds them in the web app. An owner then gives a member an agent under that agent's **Settings → Members** (**Add member**). |
 | API key | Belongs to the organization and serves all of its agents. An owner creates it under **Settings → API keys**; it is shown once. |
 | Agent | One AI agent, named in code by its **slug**: lowercase letters, digits and underscores, up to 64 characters (`support_bot`). AgentLens shows the slug as the agent's **Identifier**. Every trace and score names its agent's slug, and AgentLens rejects a slug it doesn't know. |
 | Trace | One run of the agent: what it was asked (input), what it answered (output) and the steps in between. Reviewers read the input and output. |
@@ -108,6 +108,8 @@ claude mcp add --transport http --scope user agentlens https://agentlens.tech/ap
 When `agentlens` is connected at the former address, `https://agentlens.linnify.com/api/mcp`, its sign-in fails: remove it (`claude mcp remove agentlens --scope user`) and add it again with the address above.
 
 The user then runs `/mcp`, picks `agentlens` and chooses **Authenticate**. When their browser is on another machine than Claude Code, `claude mcp login agentlens --no-browser` prints the sign-in link and takes the redirect URL back. Other clients add the same URL as a remote HTTP server.
+
+When sign-in stops at `400 invalid_client_metadata` with "client_name must not contain AgentLens", the MCP client registered itself under a name with AgentLens in it. AgentLens refuses that name however it is spelled or spaced: set the client's name to that of its own application and connect again. Claude Code and Cursor register under their own names.
 
 A tool refuses what the user's role cannot do in the web app, with the role it needs:
 
