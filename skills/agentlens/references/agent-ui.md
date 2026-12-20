@@ -39,7 +39,7 @@ What follows from that:
 
 The UI is the trace page's Trace view, and AgentLens frames it with the rest. Don't repeat any of this in the UI:
 
-- **The trace header:** the trace's ID, its review status and expert, and the review actions; under them, the run's status (completed, failed, running or unfinished) and failed step count, environment, the version it ran, when it started, its duration, tokens, cost, its session turn and its task.
+- **The trace header:** the trace's ID, its review status and expert, and the review actions; under them, the run's status (completed, blocked, failed, running or unfinished), environment, the version it ran, when it started, its duration, tokens, cost, its session turn and its task; when a step failed, the first one with its error and **Open step**.
 - **The Details view,** a tab next to the Trace view:
   - the scores;
   - usage per model: model, provider, calls, tool calls, tokens and cost;

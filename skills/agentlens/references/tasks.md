@@ -2,7 +2,7 @@
 
 A task is something the agent should be able to do ("Add OAuth sign-in to a Next.js app", "Refund a damaged order"), with what is expected of it written in Markdown. Experts and evaluations judge the agent's answer against those expectations. A trace tries one task or none, and most traces try none, which is normal. The **Tasks** page shows how well the agent does each one, and the trace list filters by it.
 
-People create and edit tasks on the Tasks page. Over MCP you only add traces to the tasks that exist, and both tools need the Builder role.
+People create and edit tasks on the Tasks page, and add the traces they select on **Traces** with **Add to task**. Over MCP you only add traces to the tasks that exist, and both tools need the Builder role.
 
 ## Adding traces to their task
 
