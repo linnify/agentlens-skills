@@ -2,7 +2,7 @@
 
 An experiment is one run of the project's own dataset against a change to the agent: other instructions, skills or model, as an [experiment version](#experiment-versions), or a change to the agent's code. A local script runs every case through the agent and records it as an **item** of the experiment, with its input, context, expected answer, trace and scores. AgentLens then shows the run's aggregates and compares it with the run before.
 
-The dataset, the script and the grading belong to the project. AgentLens stores the runs. Experiments are created over MCP only, and their tools need the Builder role.
+The dataset, the script and the grading belong to the project. AgentLens stores the runs. An experiment is created over MCP (`create_experiment`) or by the script (`client.experiments.create()`), and its tools need the Builder role. To keep the runs on the developer's machine, point the script and the agent at [AgentLens Studio](studio.md): the same code and tools work there, and nothing reaches AgentLens.
 
 ## Recording a run
 
@@ -89,7 +89,7 @@ const experiment = client.experiment(created.id);
 1. **Baseline.** `list_experiments` for the agent. Use the latest run of the unchanged agent as the baseline. If there is none, or the dataset changed since, run one first: step 3 with nothing changed.
 2. **Make the change:** as an experiment version for the instructions, skills or model of an agent that pulls its versions from AgentLens, in the repository for anything else.
 3. **Create the experiment.** `create_experiment` with a `name` that says what changed ("effort medium"), a `description`, `metadata` with the values that define the run (`{ "model": "…", "effort": "medium", "instructions": "<commit or hash>" }`), and the experiment version as `version`. It returns the id.
-4. **Run the project's script with that id** and wait for it to finish.
+4. **Run the project's script with that id** and wait for it to finish. When the agent pulls its versions, the process that runs the agent (a server, not only the script) needs the same `AGENTLENS_BASE_URL`, since it pulls the experiment's version.
 5. **Read it.** `get_experiment` for the pass rate, each score's aggregate, failed runs, latency, tokens and cost.
 6. **Compare.** `compare_experiments` with `baseline` and `candidate`: the cases that were fixed, regressed, mixed (one score better, another worse) or changed, and the score, latency and cost differences. For each regressed case, `list_experiment_items` with its `key` gives the trace id, and `get_trace` shows why.
 7. **Report** the change, the pass rate before and after, the fixed and regressed cases with their trace ids, and the cost and latency difference. A change that fixes three cases and breaks two is the user's call. One they keep is saved with **Save as version** on the experiment's page, or committed when it is code.
