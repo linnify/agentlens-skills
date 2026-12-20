@@ -1,6 +1,6 @@
 # Agent UI
 
-An agent's UI is the React view AgentLens renders for that agent's traces: the trace page reviewers comment on, the trace in an evaluation result's panel, the agent's cells in the reviews table, and the session-turns rail. Without one, AgentLens shows its generic view.
+An agent's UI is the React view AgentLens renders for that agent's traces: the trace page reviewers comment on, the trace in an evaluation result's panel, the agent's cells in the Traces, Sessions and Reviews lists, and the turn list of a session review. Without one, AgentLens shows its generic view.
 
 The UI lives in the team's own repository, built with `@linnify/agentlens-ui` and the `agentlens` CLI (`@linnify/agentlens-cli`). `agentlens ui push` uploads it, and AgentLens keeps every pushed version per agent and renders the active one. A push activates its version for that agent: nothing has to be picked in AgentLens.
 
@@ -39,7 +39,7 @@ What follows from that:
 
 The UI is the trace page's Trace view, and AgentLens frames it with the rest. Don't repeat any of this in the UI:
 
-- **The trace header:** the trace's ID, its review status and expert, and the review actions; under them, the run's status (completed, failed, running or unfinished) and failed step count, environment, when it started, its duration, tokens, cost, its session turn and its task.
+- **The trace header:** the trace's ID, its review status and expert, and the review actions; under them, the run's status (completed, failed, running or unfinished) and failed step count, environment, the version it ran, when it started, its duration, tokens, cost, its session turn and its task.
 - **The Details view,** a tab next to the Trace view:
   - the scores;
   - usage per model: model, provider, calls, tool calls, tokens and cost;
@@ -99,7 +99,7 @@ The source of truth is the agent's real traces.
 2. **Identify the reviewer** (see **Who the UI is for**): who reviews this agent's traces, what they decide, and the questions they bring. Then read what the agent is told in its repository: its instructions or system prompt, its skills, its tools, and the flow it is meant to follow. That is what the reviewer compares the run against.
 3. **Pick sample traces** with the MCP server. `list_traces` with its filters, so the sample covers what the agent really does:
    - old and new (`since`, `until`), since the shape changes as the agent changes;
-   - failed runs, and finished runs with failed steps (`status`, `failedSteps`);
+   - failed runs (`status: "failed"`), and finished runs with failed steps (a listed trace's `failedSteps` above 0);
    - different kinds of request (`task`, `name`), tenants (`tenant`) and environments;
    - several turns of one conversation (`sessionId`), when the agent is multi-turn.
 

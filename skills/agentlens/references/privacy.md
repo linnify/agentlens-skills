@@ -23,4 +23,4 @@ await client.trace.deleteMany({ agent: 'billing_bot', tenant: 'acme' });
 
 ## Retention
 
-An agent can keep its traces for a set number of days: older traces, with their reviews, are deleted every night. An owner sets it in the agent's settings with **Edit data retention**, or `save_agent` sets `retentionDays` over MCP. It deletes data, so confirm with the user first.
+An agent can keep its traces for a set number of days: older traces, with their reviews, are deleted every night. An owner sets it under the agent's **Settings → Retention** with **Edit retention**, or `save_agent` sets `retentionDays` over MCP. It deletes data, so confirm with the user first.

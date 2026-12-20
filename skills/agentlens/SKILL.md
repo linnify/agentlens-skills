@@ -41,8 +41,8 @@ AgentLens is where domain experts review what an AI agent does. The agent sends 
 | Concept | What it is |
 | --- | --- |
 | Organization | A team's workspace: its agents, members and API keys. |
-| API key | Belongs to the organization and serves all of its agents. An owner creates it under **Settings → API Keys**; it is shown once. |
-| Agent | One AI agent, named in code by its **slug**: lowercase letters, digits and underscores, up to 64 characters (`support_bot`). Every trace and score names its agent's slug, and AgentLens rejects a slug it doesn't know. |
+| API key | Belongs to the organization and serves all of its agents. An owner creates it under **Settings → API keys**; it is shown once. |
+| Agent | One AI agent, named in code by its **slug**: lowercase letters, digits and underscores, up to 64 characters (`support_bot`). AgentLens shows the slug as the agent's **Identifier**. Every trace and score names its agent's slug, and AgentLens rejects a slug it doesn't know. |
 | Trace | One run of the agent: what it was asked (input), what it answered (output) and the steps in between. Reviewers read the input and output. |
 | Observation | One step of a trace: `agent` (an agent or sub-agent run), `generation` (a model call, with model, tokens and cost), `tool` (a tool call) or `span` (anything else). |
 | Session | The conversation a trace belongs to. With **Multi-turn conversations** on, a session's traces are reviewed together, turn by turn. |
@@ -51,7 +51,7 @@ AgentLens is where domain experts review what an AI agent does. The agent sends 
 | Environment | Where the trace was sent from: `production`, `staging`… |
 | Score | A named value on a trace or one of its steps: user feedback, an automated check. |
 | Task | Something the agent should be able to do, with what is expected of it in Markdown. Experts and evaluations judge the answer against it. A trace tries one task or none. |
-| Review | An expert's feedback on one trace: comment threads on the output, then a decision: **Approved**, **Needs improvement** or **Drop**. |
+| Review | An expert's feedback on one trace: comment threads on the output, then a decision: **Approved**, **Needs improvement** or **Dropped**. |
 | Dataset item | A reviewed trace kept as a case: **Approved** when its output is the expected answer, **Open** when the review flagged its output, **Dropped** when it no longer runs. |
 | Version | A setup of the agent that AgentLens holds: a model with its settings, one instructions version and a set of skill versions, with a name (`v1.5`). Labels point at one version each: the agent runs the version a request names, else the one labeled `production`. Each trace shows which version ran it. |
 | Instructions | The agent's system prompt, in numbered versions (`#14`) that never change: an edit is a new number. Its `{{variable}}` placeholders are filled by the agent when it runs. |
@@ -64,9 +64,11 @@ Traces of experiments and evaluations stay out of the normal trace lists; they a
 
 ## Connecting an agent
 
-1. **API key.** An owner creates one under **Settings → API Keys**. It goes in the agent's environment or secret manager as `AGENTLENS_API_KEY`, and in `.env.example` without a value. Never ask the user to paste it into the chat.
-2. **Agent.** Created under **Settings → Agents**, or with `save_agent` over MCP once the user confirms. Note its slug, and turn on **Multi-turn conversations** and **Multi-tenant** when they apply.
+1. **API key.** An owner creates one under **Settings → API keys**. It goes in the agent's environment or secret manager as `AGENTLENS_API_KEY`, and in `.env.example` without a value. Never ask the user to paste it into the chat.
+2. **Agent.** Created under **Settings → Agents**, or with `save_agent` over MCP once the user confirms. Note its slug (its **Identifier** in AgentLens), and turn on **Multi-turn conversations** and **Multi-tenant** when they apply.
 3. **SDK.** Follow [Integration](references/integration.md).
+
+Until an agent's first trace arrives, its **Overview** shows a connect card with the slug to use (**Connect Support Bot** for Support Bot), and **Docs → Send traces**, in the account menu, walks a person through the same setup.
 
 ## Sections
 
@@ -111,9 +113,9 @@ A tool refuses what the user's role cannot do in the web app, with the role it n
 
 | Role | Can |
 | --- | --- |
-| Expert | Read reviews |
+| Expert | Read reviews and list the agent's versions |
 | Builder | Everything an Expert can, plus traces, tasks, the review criteria, the Dataset, versions, evaluations, experiments and the agent's UI |
-| Owner | Everything a Builder can, plus deciding evaluation results, moving Dataset items, setting the review criteria and agent type, and an agent's slug, retention and harness URL |
+| Owner | Everything a Builder can, plus deciding evaluation results or sending them to an expert, moving Dataset items, setting the review criteria and agent type, and an agent's slug, retention and harness URL |
 
 Every tool but the first two takes the agent's slug as `agent`.
 

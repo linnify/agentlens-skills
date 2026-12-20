@@ -99,7 +99,7 @@ A version is made in AgentLens, not in the repository: its instructions and skil
 | **Instructions** → **New instructions version** | `create_instructions_version` with the full `text` and a `note` on what changed (required after #1). Text the same as the latest number is refused |
 | **Skills** → **New skill** uploads a `SKILL.md` or a zipped skill folder; a skill's page has **Upload #N** for its next number and **Download #N** as a zip | `create_skill_version` with the folder's `files` (`{ path, content, encoding? }`, `SKILL.md` at its root with `name` and `description` in its frontmatter) and a `note`. Files the same as the latest number are refused |
 | **Versions** → **New version**, in three steps: **Model**, **Instructions and skills** (it takes the latest instructions; tick the skills), **Name**; then **Create version**, or **Create and evaluate** to open New evaluation on it | `create_version` with `name`, `description`, `model` (`{ id, effort?, maxOutputTokens?, temperature?, topP?, params? }`, the provider worked out from the id) and `skills` (their names). It takes the latest instructions and each skill's latest number |
-| A version's page: **Promote to production**, **Add label**, and the ⋯ menu with **New version from v1.5** and **Delete version** | `add_label` and `remove_label`, for any label but `production` |
+| A version's page: **Promote to production**, **Add label**, and under its ⋯ button **New version from v1.5** and **Delete version** | `add_label` and `remove_label`, for any label but `production` |
 
 - **`production` moves only through Promote to production** in the web app: `add_label` and `remove_label` refuse it. A new version has no label, so it runs only where a request names it until a person promotes it: give the user its page.
 - A version never changes after it is created, except its description. New instructions or skill files reach the agent only through a new version.
@@ -118,7 +118,7 @@ An agent that keeps its prompt and skills in the repository gets its first versi
 ## Check it in AgentLens
 
 1. Run the agent once naming no version, and once naming another one.
-2. In **Traces**, the **Version** column shows the version each trace ran: the `production` version's, then the one named. A name with a dashed icon isn't one of the agent's versions. The **Version** filter (`?version=v1.5`) lists one version's traces, and a version's page links its count ("2 traces") there. Over MCP, `list_traces` takes the same `version` filter and every trace carries its `version`; `list_versions` gives each version's trace count.
+2. In **Traces**, the **Version** column (it appears once the agent's traces carry a version) shows the version each trace ran: the `production` version's, then the one named. A name with a dashed icon isn't one of the agent's versions. The **Version** filter (`?version=v1.5`) lists one version's traces, and a version's page links its count ("2 traces") there. Over MCP, `list_traces` takes the same `version` filter and every trace carries its `version`; `list_versions` gives each version's trace count.
 3. When a run fails before the model is called, read the error:
 
 | Error or log | Fix |

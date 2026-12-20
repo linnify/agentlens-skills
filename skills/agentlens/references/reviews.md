@@ -1,14 +1,15 @@
 # Reviews
 
-A review is one expert's feedback on one trace. The expert comments right on the output: each comment thread is anchored to the part of the trace it is about, with the quoted text, or is general to the trace, and is resolved or not. A review moves through three statuses:
+A review is one expert's feedback on one trace. The expert comments right on the output: each comment thread is anchored to the part of the trace it is about, with the quoted text, or is general to the trace, and is resolved or not. `list_reviews` and `get_review` give a review's `status`, and its decision as `resolution`:
 
-| Status | Means |
-| --- | --- |
-| `OPEN` | Waiting on its expert, or on an owner or builder to send it to one |
-| `REVIEWED` | Graded, waiting for an owner to decide |
-| `CLOSED` | Decided: **Approved** (a good answer, added to the Dataset as an Approved item), **Needs improvement** (a wrong answer, added to the Dataset as an Open item to fix) or **Drop** (nothing to keep) |
+| `status` | In AgentLens | Means |
+| --- | --- | --- |
+| `UNASSIGNED` | **Unassigned** | Sent for review, no expert yet. `list_reviews` lists these with `status: "OPEN"` and `assignee: "unassigned"` |
+| `OPEN` | **In progress** | Waiting on its expert |
+| `REVIEWED` | **Reviewed** | Graded, waiting for an owner to decide |
+| `CLOSED` | **Closed** | Decided. `resolution` is `APPROVED` (**Approved**: a good answer, added to the Dataset as an Approved item), `NEEDS_IMPROVEMENT` (**Needs improvement**: a wrong answer, added to the Dataset as an Open item to fix) or `NO_ACTION` (**Dropped**: nothing to keep) |
 
-The MCP server reads reviews. Sending a trace to an expert (from its **Review** button), resolving, deciding and closing stay with people in AgentLens.
+The MCP server reads reviews. The rest stays with people in AgentLens. On **Traces**, an owner or builder sends a trace to an expert with **Send to an expert** (also under the trace's **Review** button), and an owner can instead add a good answer to the Dataset with **Add to Dataset**, or close the trace without a review with **Skip review**, which shows it as **Skipped**. In the review, the expert grades, people comment and resolve threads, and an owner decides.
 
 ## The criteria experts grade
 

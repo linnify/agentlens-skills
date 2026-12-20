@@ -72,7 +72,7 @@ Every span the provider starts is sent. AgentLens reads only the `agentlens.*` a
 
 | Attribute | On | Value |
 | --- | --- | --- |
-| `OBSERVATION_TYPE` | every span | `'agent'`, `'generation'`, `'tool'` or `'span'` |
+| `OBSERVATION_TYPE` | every span | `'agent'`, `'generation'`, `'tool'` or `'span'`. Make each run's root span `'agent'`: AgentLens counts only traces that start with an agent step as runs |
 | `OBSERVATION_INPUT`, `OBSERVATION_OUTPUT` | every span | JSON |
 | `OBSERVATION_MODEL` | generations | the model id, as the provider reports it |
 | `OBSERVATION_MODEL_PARAMETERS` | generations | JSON, e.g. `{ "temperature": 0.2 }` |
