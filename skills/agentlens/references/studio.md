@@ -45,7 +45,7 @@ AGENTLENS_BASE_URL=http://127.0.0.1:4100 AGENTLENS_API_KEY=local pnpm dev
 The project's experiment script works unchanged ([Experiments](experiments.md)): `client.experiments.create()`, `client.experiment(id).item()` and `version()` answer from the studio. An experiment never leaves the studio; only traces the developer sends do.
 
 - **New experiment** on the studio's **Experiments** page makes one by hand: a version as it is, a label's version, a change to one (model, effort, instructions as a number or new text, skills), or no version for a script that runs the agent its own way.
-- **Compare**: select two experiments in the list, then **Compare**. The older one is the baseline. It shows each score's change and every case as fixed, regressed, changed or unchanged.
+- **Compare**: the **Compare** tab of an experiment, the same as in AgentLens. **Compared with** picks the baseline, the experiment made just before by default. It shows each score, latency, cost and tokens as before → after, and every case as Worse, Mixed, Better, Changed, New, Missing or Same.
 - **Save as version** on an experiment that tried a change makes it a local version.
 
 ## The studio's MCP server
