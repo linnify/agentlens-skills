@@ -1,7 +1,7 @@
 {
   "name": "agentlens",
   "description": "Skills for integrating AgentLens, the platform where domain reviewers grade AI agent traces: send traces and scores with the AgentLens SDKs, run the agent on the versions AgentLens holds, improve the agent from reviewer feedback, write how the agent works for its reviewers, check each change with experiments and evaluations, and build and push the UI AgentLens renders an agent's traces with.",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "author": {
     "name": "Linnify",
     "url": "https://linnify.com"
