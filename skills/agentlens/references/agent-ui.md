@@ -39,7 +39,7 @@ What follows from that:
 
 The UI is the trace page's Trace view, and AgentLens frames it with the rest. Don't repeat any of this in the UI:
 
-- **The trace header:** the trace's ID, its review status and expert, and the review actions; under them, the run's status (completed, blocked, failed, running or unfinished), environment, the version it ran, when it started, its duration, tokens, cost, its session turn and its task; when a step failed, the first one with its error and **Open step**.
+- **The trace header:** the trace's ID, its reviews with their reviewers, the owner's decision, and the review actions; under them, the run's status (completed, blocked, failed, running or unfinished), environment, the version it ran, when it started, its duration, tokens, cost, its session turn and its task; when a step failed, the first one with its error and **Open step**.
 - **The Details view,** a tab next to the Trace view:
   - the scores;
   - usage per model: model, provider, calls, tool calls, tokens and cost;
@@ -47,7 +47,7 @@ The UI is the trace page's Trace view, and AgentLens frames it with the rest. Do
   - the run's IDs: trace, run, thread, resource, session, user, tenant, environment and source;
   - the raw trace.
 - **The Spans view:** every step as a tree, with its full input, output and metadata, and each model call as its prompt and every step's answer, for debugging.
-- **The review around it:** status, assignee, decision and comment threads.
+- **The review around it:** each review's status and reviewer, the **Criteria** panel where the reviewer grades with each criterion's guidance, the decision, the comment threads, and **How this agent works**, the [agent description](agent-description.md).
 
 Keep the model, timing, token and cost lines, the IDs, a generic list of every step and a raw-data viewer out of the UI. Show one of them only when the reviewer judges the trace by it, such as a cost cap the agent must respect, and then show it as part of that judgment, not in a header.
 

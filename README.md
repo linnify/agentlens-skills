@@ -1,6 +1,6 @@
 # AgentLens Skills
 
-Skills that teach coding agents (Claude Code, Cursor, Codex and others) to connect an AI agent to [AgentLens](https://agentlens.tech), where domain experts review what the agent does and builders improve it from their feedback.
+Skills that teach coding agents (Claude Code, Cursor, Codex and others) to connect an AI agent to [AgentLens](https://agentlens.tech), where the people who know your domain review what the agent does and builders improve it from their feedback.
 
 ## The `agentlens` skill
 
@@ -9,10 +9,11 @@ Skills that teach coding agents (Claude Code, Cursor, Codex and others) to conne
 | Integration | Add the AgentLens SDK to a Mastra, LangChain/LangGraph, pi or OpenTelemetry agent, then run it and check the trace in AgentLens |
 | Versions | Run your agent on the version AgentLens holds (its model, instructions and skills), with each trace showing which version ran, and make new versions |
 | Scores | Send 👍/👎 feedback, ratings and automated checks on traces |
-| Reviews | Read what reviewers said about the agent, find the causes and fix them |
+| Reviews | Read what reviewers said about the agent, find the causes and fix them, and write the criteria they grade by |
+| Agent description | Write, from the agent's code, how it works for the people who review it |
 | Tasks | Add the traces that try no task to the tasks your team defined |
 | Experiments | Try a change to the agent against your own dataset and compare it with the run before |
-| Evaluations | Build the agent's evaluation harness, run a version on the Dataset your experts reviewed, judge the results, and compare them with the version before |
+| Evaluations | Build the agent's evaluation harness, run a version on the Dataset your reviewers reviewed, judge the results, and compare them with the version before |
 | Privacy | Keep secrets and personal data out of traces, delete a user's or tenant's traces, set retention |
 | Agent UI | Build or improve the view AgentLens renders your agent's traces with, from samples of its real traces, and push it from your repository with the `agentlens` CLI |
 
