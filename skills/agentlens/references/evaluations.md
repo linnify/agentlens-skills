@@ -24,7 +24,7 @@ export const runEvaluation = async (evaluationId: string) => {
   try {
     run = await client.evaluation(evaluationId).start();
   } catch (error) {
-    if (error instanceof EvaluationTakenError) return; // another harness has it, or it already ran
+    if (error instanceof EvaluationTakenError) return; // another harness has it, it already ran, or it was cancelled
     throw error;
   }
 
@@ -77,6 +77,7 @@ app.post('/agentlens/evaluations', async (req, res) => {
 - **Never decide an open item.** AgentLens refuses it: passing an open item lets an owner approve it, which makes that answer the expected one for every later evaluation. Give it a hint score instead.
 - **The harness's decision is final.** Nobody can overturn it in AgentLens; a wrong one is answered with a new evaluation.
 - `result.score()` scores the result's trace with `source: 'harness'`. `result.fail(error)` records an item that could not run: it counts as failed, with the error shown. An item the harness never reported fails the same way when the run finishes.
+- **A cancelled evaluation takes nothing more.** A builder or owner cancels a pending or running evaluation with **Cancel evaluation**, on its page or in its row's actions on **Evaluations**, or with `cancel_evaluation` over MCP. From then on `POST /evaluations/{id}/start` answers `409` "This evaluation was cancelled" (the client throws `EvaluationTakenError`), every entry of a `POST /evaluation-results` report comes back `ok: false` with "This evaluation was cancelled", and `POST /evaluations/{id}/finish` with the claim answers `200` `{ "status": "CANCELLED" }`. The results reported before the cancel stay. A harness that calls the API itself stops running items at the first refused report. With client 0.14.0 or later, loop with `for await (const item of run)` instead of over `run.items`: it ends after the item in flight once the run learns of the cancel. Pass `run.signal` to the agent's call (`abortSignal` in Mastra's `generate()`) to stop that item too. `start()` rejects with `EvaluationCancelledError`, a subclass of `EvaluationTakenError`, so the `return` above covers it, and `run.finish()` and `run.fail()` resolve to `'CANCELLED'`, which is not an error. Client 0.13.0 has no sign of the cancel during the run: it keeps running the items and logs `[AgentLens] The evaluation result of item <id> was rejected: This evaluation was cancelled` for each, and `run.finish()` resolves to `'CANCELLED'`.
 - **Report at least every 15 minutes.** Every result created, decided or failed is sent within seconds and counts as a report; scores do not. A run fails when nothing is reported for 15 minutes, for example one item that runs longer than that with no other result reported in the meantime, and later reports are refused.
 
 Then set the harness's address on the agent: an owner sets it under the agent's **Settings → Harness** with **Edit harness**, or `save_agent` sets `harnessWebhookUrl` over MCP once the user confirms (`null` removes it).
@@ -85,8 +86,21 @@ Then set the harness's address on the agent: an owner sets it under the agent's 
 
 1. **Pick the version.** `list_versions` gives each version's name and latest evaluation. A change that isn't in a version yet becomes one first: [Making a version](versions.md#making-a-version).
 2. **Start it.** `start_evaluation` with the `version` name runs every Approved and Open item; `items` limits it to the Dataset item ids you list. It returns the evaluation's id and `webhookError` when the notice did not reach the harness; start the harness by hand with the id then. In the web app, **New evaluation** (on **Evaluations** or a version's page, or **Create and evaluate** at the end of **New version**) picks the version and the items.
-3. **Follow it.** `get_evaluation` with the `id`: `status` goes from `PENDING` (waiting for a harness) to `IN_PROGRESS`, then `DONE` or `FAILED`; `reported` counts the results reported so far (a result is reported once it has an outcome, a trace or an error); `error` says why a run failed. An evaluation still `PENDING` with a `webhookError` never reached the harness: AgentLens shows it as **Could not start**, and it waits for the harness to be started by hand with its id.
-4. **Read the results.** The counts of passed, failed and undecided for approved and open items. `failed` counts only results decided as failed, which includes an item the harness could not run; a result nobody has decided is undecided, never failed. A failed approved item is a regression: `get_evaluation_result` with the `evaluation` and the `item` shows the input, the expected answer, the new answer and the harness's scores with their reasons. In the web app, an evaluation's **Approved failed** filter lists the regressions, and a version's page shows its latest evaluation with a link to them (**2 approved items failed**).
+3. **Follow it.** `get_evaluation` with the `id`: `status` goes from `PENDING` (waiting for a harness) to `IN_PROGRESS`, then `DONE` or `FAILED`, or `CANCELLED` when someone stopped it, with `cancelledBy` (a cancelled evaluation never finishes); `reported` counts the results reported so far (a result is reported once it has an outcome, a trace or an error); `error` says why a run failed. An evaluation still `PENDING` with a `webhookError` never reached the harness: AgentLens shows it as **Could not start**, and it waits for the harness to be started by hand with its id.
+   When the user asks to stop one, `cancel_evaluation` with the `id` cancels a `PENDING` or `IN_PROGRESS` evaluation, as **Cancel evaluation** does in the web app, and returns it as `get_evaluation` does: `CANCELLED`, with the user as `cancelledBy`. The results reported before stay, and the harness can report nothing more. A finished, failed or already cancelled evaluation is refused. A cancel can't be undone: to run the version again, start a new evaluation.
+4. **Read the results.** The counts of passed, failed and undecided for approved and open items. `failed` counts only results decided as failed, which includes an item the harness could not run; a result nobody has decided is undecided, never failed. A failed approved item is a regression: `get_evaluation_result` with the `evaluation` and the `item` shows the input, the expected answer, the new answer and the harness's scores with their reasons. In the web app, an evaluation's **Approved failed** filter lists the regressions, and a version's page shows its latest evaluation with a link to the approved items that failed (**2 approved items failed**).
+5. **Compare it with the version before.** `compare_evaluations` with the `candidate` evaluation's id pairs its results with the `baseline`'s by Dataset item. Without `baseline`, it takes the latest finished evaluation of another version started before the candidate (an earlier one of the same version when there is none). Both must be `DONE`. It returns both evaluations, `changes` with the `total` and the count of each change, and the items, regressions first, with both results and eval traces (`page`, `pageSize` up to 50):
+
+   | `change` | In AgentLens | Means |
+   | --- | --- | --- |
+   | `regressed` | **Worse** | Passed in the baseline, failed in the candidate. A result failed by a harness error counts as failed |
+   | `fixed` | **Better** | Failed in the baseline, passed in the candidate |
+   | `undecided` | **Undecided** | One of the two results is not decided yet |
+   | `candidate only` | **New** | The item ran only in the candidate |
+   | `baseline only` | **Missing** | The item ran only in the baseline |
+   | `unchanged` | **Same** | Both decided the same |
+
+   In the web app, an evaluation's page has a **Compare** view next to **Results** (`?view=compare&change=worse` lists what got worse), the **Evaluations** list has a **Change** column, and a version's page has a **Change** card; the **Versions** list shows each version's **Latest evaluation**.
 
 ## Judging what the harness left undecided
 
@@ -102,7 +116,7 @@ Then set the harness's address on the agent: an owner sets it under the agent's 
 2. Group them by cause and propose the fixes, as in [Reviews](reviews.md). A fix to the instructions, skills or model is a new version in AgentLens when the agent pulls its versions ([Versions](versions.md)); anything else is a change to the code.
 3. Try the change on the project's own dataset first, when it has one, as an experiment version: [Experiments](experiments.md).
 4. Make the new version, run an evaluation of it, and judge the undecided results.
-5. Report the open items that now pass, and every approved item that failed: a regression is the price of the change, and whether to pay it is the user's call.
+5. Report the open items that now pass, and every approved item that failed (`compare_evaluations` against the version before lists what got better and worse): a regression is the price of the change, and whether to pay it is the user's call.
 
 ## Check it in AgentLens
 
