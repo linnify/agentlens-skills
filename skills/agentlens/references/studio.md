@@ -24,7 +24,7 @@ It refuses to start, and says what to do, when:
 | --- | --- |
 | Not signed in, or the sign-in expired | `agentlens login` |
 | AgentLens doesn't answer | The studio has no offline mode: check the connection or `--base-url` |
-| `<email> is only an Expert on its agents at <url>, and the studio needs the Builder or Owner role on at least one.` | An Owner makes them a Builder of the agent in **Settings → Members**, then they run `agentlens studio` again |
+| `<email> is only a Reviewer on its agents at <url>, and the studio needs the Builder or Owner role on at least one.` | An Owner makes them a Builder of the agent in **Settings → Members**, then they run `agentlens studio` again |
 
 ## Pointing the agent at it
 
@@ -64,7 +64,7 @@ It has the cloud server's tools that make sense locally, with the same names, in
 
 The loop is the one in [Trying a change](experiments.md#trying-a-change), on the studio's tools: read the failed items of the baseline and their traces, write the change, `create_experiment` with it as an experiment version, run the project's script with the id, then `compare_experiments`. Writing to the studio changes only the developer's copy, so these calls are part of the work.
 
-When the studio is signed in, six more tools change AgentLens or the local copy. Call them only when the user asks:
+When the studio is signed in, seven more tools change AgentLens or the local copy. Call them only when the user asks:
 
 | Tool | What it changes |
 | --- | --- |
@@ -72,7 +72,8 @@ When the studio is signed in, six more tools change AgentLens or the local copy.
 | `push_instructions` `{ agent, id, note? }` | AgentLens: local instructions become its next number |
 | `push_skill` `{ agent, id, note? }` | AgentLens: a local skill version, all its files, becomes the next number |
 | `push_version` `{ agent, version, note? }` | AgentLens: a local version (id or name), with its unpushed instructions and skills first |
-| `send_traces` `{ agent, traceIds }` | AgentLens: local traces arrive as plain traces, marked sent |
+| `remake_version` `{ agent, version, name }` | The local copy: pulls, then makes a refused version again under a new name, on AgentLens's latest instructions and skills |
+| `send_traces` `{ agent, traceIds }` | AgentLens: local traces arrive as plain traces with environment `local`, marked sent |
 | `reset_agent` `{ agent, confirm? }` | The local copy, for good. Without `confirm: true` it changes nothing and lists what would be lost |
 
 ## Pull, push, send and reset
@@ -82,8 +83,8 @@ Each agent's **Sync** page in the studio shows the user's role, when the agent w
 | | In the studio | What happens |
 | --- | --- | --- |
 | **Pull** | **Pull from AgentLens** on **Sync**, or **Pull agents from AgentLens** in the account menu | Refreshes the cloud copies of versions, labels, instructions and skills. Local items not pushed are kept |
-| **Push** | **Push** on a local item's page, or on **Sync** | The item becomes the next numbered one in AgentLens with a note on what changed, and is marked **Pushed** with its number. A version pushes its unpushed instructions and skills first and arrives with no label: the user promotes it on its page there. An item identical to the latest number counts as already pushed. A version made from instructions or skills older than AgentLens's latest is refused: pull, make it again, push |
-| **Send** | Select traces in **Traces** or in an experiment's runs, then **Send to AgentLens** | They arrive as plain traces of the agent, with their steps, scores, version and environment; the experiment stays local. Each shows **Sent**, linking to it in AgentLens. Sending again updates it. A trace already reviewed there is left as it is |
+| **Push** | **Push** on a local item's page, or on **Sync** | The item becomes the next numbered one in AgentLens with a note on what changed, and is marked **Pushed** with its number. A version pushes its unpushed instructions and skills first and arrives with no label: the user promotes it on its page there. An item identical to the latest number counts as already pushed. A version made from instructions or skills older than AgentLens's latest is refused before anything is pushed: **Make it again** builds it on the latest under a new name, then push that one |
+| **Send** | Select traces in **Traces** or in an experiment's runs, then **Send to AgentLens** | They arrive as plain traces of the agent, with their steps, scores and version, and environment `local`; the experiment stays local. Each shows **Sent**, linking to it in AgentLens. Sending again updates it. A trace there with a review, or in the Dataset, is left as it is |
 | **Reset** | **Reset to AgentLens** under Danger zone on **Sync**, or `agentlens studio reset --agent <slug>` (`--yes` without a terminal) | Replaces the agent's local versions, labels, instructions and skills with AgentLens's. It first lists every unpushed item it will drop, and the user types `delete` to confirm. Versions an experiment ran, with what they use, all traces and all experiments are kept |
 
 **Check a push in AgentLens:** the agent's **Instructions** page shows the new number, with the note, and **Versions** shows the new version without a label. Over the cloud MCP server, `create_instructions_version` and `create_skill_version` answer `status: "unchanged"` for text or files the same as the latest number.
