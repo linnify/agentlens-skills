@@ -44,7 +44,7 @@ AGENTLENS_BASE_URL=http://127.0.0.1:4100 AGENTLENS_API_KEY=local pnpm dev
 
 The project's experiment script works unchanged ([Experiments](experiments.md)): `client.experiments.create()`, `client.experiment(id).item()` and `version()` answer from the studio. An experiment never leaves the studio; only traces the developer sends do.
 
-- **New experiment** on the studio's **Experiments** page makes one by hand: a version as it is, a label's version, a change to one (model, effort, instructions as a number or new text, skills), or no version for a script that runs the agent its own way.
+- **Create one** from the script, or with the studio's MCP tool `create_experiment`: a version as it is, a label's version, a change to one (model, effort, instructions, skills), or no version for a script that runs the agent its own way. The **Experiments** page has no button for it, the same as in AgentLens.
 - **Compare**: the **Compare** tab of an experiment, the same as in AgentLens. **Compared with** picks the baseline, the experiment made just before by default. It shows each score, latency, cost and tokens as before → after, and every case as Worse, Mixed, Better, Changed, New, Missing or Same.
 - **Save as version** on an experiment that tried a change makes it a local version.
 
@@ -82,10 +82,10 @@ Each agent's **Sync** page in the studio shows the user's role, when the agent w
 
 | | In the studio | What happens |
 | --- | --- | --- |
-| **Pull** | **Pull from AgentLens** on **Sync**, or **Pull agents from AgentLens** in the account menu | Refreshes the cloud copies of versions, labels, instructions and skills. Local items not pushed are kept |
+| **Pull** | **Pull all agents** on **Sync**, or **Pull agents from AgentLens** in the account menu | Refreshes the cloud copies of versions, labels, instructions and skills. Local items not pushed are kept |
 | **Push** | **Push** on a local item's page, or on **Sync** | The item becomes the next numbered one in AgentLens with a note on what changed, and is marked **Pushed** with its number. A version pushes its unpushed instructions and skills first and arrives with no label: the user promotes it on its page there. An item identical to the latest number counts as already pushed. A version made from instructions or skills older than AgentLens's latest is refused before anything is pushed: **Make it again** builds it on the latest under a new name, then push that one |
-| **Send** | Select traces in **Traces** or in an experiment's runs, then **Send to AgentLens** | They arrive as plain traces of the agent, with their steps, scores and version, and environment `local`; the experiment stays local. Each shows **Sent**, linking to it in AgentLens. Sending again updates it. A trace there with a review, or in the Dataset, is left as it is |
-| **Reset** | **Reset to AgentLens** under Danger zone on **Sync**, or `agentlens studio reset --agent <slug>` (`--yes` without a terminal) | Replaces the agent's local versions, labels, instructions and skills with AgentLens's. It first lists every unpushed item it will drop, and the user types `delete` to confirm. Versions an experiment ran, with what they use, all traces and all experiments are kept |
+| **Send** | **Send to AgentLens** on a trace's row, page or panel, on an experiment's run, or in the bar for several selected | They arrive as plain traces of the agent, with their steps, scores and version, and environment `local`; the experiment stays local. The action then becomes **Send again**, which updates it, and **More** on the trace has **Open in AgentLens**. One trace over 15 MB can't be sent. A trace there with a review, or in the Dataset, is left as it is |
+| **Reset** | **Reset to AgentLens** under Danger zone on **Sync**, or `agentlens studio reset --agent <slug>` (`--yes` without a terminal) | Replaces the agent's local versions, labels, instructions and skills with AgentLens's. It first lists every unpushed item it will drop, and the user types `reset` to confirm. Versions an experiment ran, with what they use, all traces and all experiments are kept |
 
 **Check a push in AgentLens:** the agent's **Instructions** page shows the new number, with the note, and **Versions** shows the new version without a label. Over the cloud MCP server, `create_instructions_version` and `create_skill_version` answer `status: "unchanged"` for text or files the same as the latest number.
 
