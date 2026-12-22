@@ -132,6 +132,8 @@ What a UI receives is the contract `@linnify/agentlens-ui` types:
 - `trace.scores`: every score, with its name, value, data type, source, comment and the observation it's attached to.
 - `trace.metadata`: session, user, environment, start and end times, total cost.
 
+The trace is read-only: steps that repeat a value, such as the system prompt every model call resends, share one object. Copy an array before you sort it (`[...messages].sort(...)`), and never write into `input`, `output` or `metadata`.
+
 `input`, `output` and `metadata` are `unknown`: the UI narrows them with type guards. From the shapes, derive:
 
 - **The types the UI reads.** Mark a field optional only when `shape` marks it `?`. Type only what the UI uses. Never `any`.
