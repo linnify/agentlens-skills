@@ -6,6 +6,7 @@ Every input, output and metadata value of every step is stored in AgentLens and 
 
 - Keep credentials, tokens and API keys out entirely. Graph state and tool arguments are where they usually leak.
 - Mask personal data reviewers don't need to judge the answer. The LangChain handler takes a `mask` function; with the other packages, strip it before it becomes a span's input, output or metadata.
+- `@linnify/agentlens-claude` has no mask. It sends the prompts Claude Code sent, with the contents of `CLAUDE.md` files and the signed-in account's email address, and every tool result, such as the files it read and the output of its commands. Keep secrets out of what Claude Code can read, and tell the user before tracing to an agent other people can open.
 - Set the user on every trace that belongs to an end user: it is how their traces are found and deleted later.
 
 ## Deleting traces

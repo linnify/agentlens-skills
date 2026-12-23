@@ -1,7 +1,7 @@
 ---
 name: agentlens
 description: >-
-  Connect an AI agent to AgentLens and work with its data. Use when adding the AgentLens SDK (@linnify/agentlens-mastra, -langchain, -otel, -client, -pi) to an agent, running an agent on the version AgentLens holds (its model, instructions and skills, pulled with client.versions.get() or AgentLensVersions) instead of prompt and skill files in the repository, making a new version or an experiment version, sending scores such as 👍/👎 user feedback or automated checks, reading an agent's traces and reviews through the AgentLens MCP server to fix what reviewers flagged, adding traces to the tasks the agent should be able to do, setting the review criteria and agent type reviewers grade traces by, writing the agent's description reviewers read ("How this agent works"), trying a change to the agent against a local dataset as an experiment, building or running an evaluation harness, judging its results and comparing an evaluation with the one before, deleting an end user's traces, running AgentLens Studio on the developer's machine (agentlens login, agentlens studio) to try changes locally and push them or send traces to AgentLens, or building the UI AgentLens renders an agent's traces with ("build the UI for my agent", "render my agent's traces", "improve the trace page") and pushing it with the agentlens CLI (@linnify/agentlens-ui, @linnify/agentlens-cli). Use it whenever a task mentions AgentLens, its SDK, its API key, its versions, its reviews, its experiments, its evaluations, its studio or an agent's UI.
+  Connect an AI agent to AgentLens and work with its data. Use when adding the AgentLens SDK (@linnify/agentlens-mastra, -langchain, -otel, -client, -pi, -claude) to an agent, running an agent on the version AgentLens holds (its model, instructions and skills, pulled with client.versions.get() or AgentLensVersions) instead of prompt and skill files in the repository, making a new version or an experiment version, sending scores such as 👍/👎 user feedback or automated checks, reading an agent's traces and reviews through the AgentLens MCP server to fix what reviewers flagged, adding traces to the tasks the agent should be able to do, setting the review criteria and agent type reviewers grade traces by, writing the agent's description reviewers read ("How this agent works"), trying a change to the agent against a local dataset as an experiment, building or running an evaluation harness, judging its results and comparing an evaluation with the one before, deleting an end user's traces, running AgentLens Studio on the developer's machine (agentlens login, agentlens studio) to try changes locally and push them or send traces to AgentLens, or building the UI AgentLens renders an agent's traces with ("build the UI for my agent", "render my agent's traces", "improve the trace page") and pushing it with the agentlens CLI (@linnify/agentlens-ui, @linnify/agentlens-cli). Use it whenever a task mentions AgentLens, its SDK, its API key, its versions, its reviews, its experiments, its evaluations, its studio or an agent's UI.
 allowed-tools:
   - WebFetch(domain:unpkg.com)
   - mcp__agentlens__list_organizations
@@ -91,7 +91,7 @@ Until an agent's first trace arrives, its **Overview** shows a connect card with
 
 ## Sections
 
-- [Integration](references/integration.md): adding the SDK to a Mastra, LangChain/LangGraph, pi or OpenTelemetry agent, and checking its traces in AgentLens.
+- [Integration](references/integration.md): adding the SDK to a Mastra, LangChain/LangGraph, pi, Claude Code (Claude Agent SDK) or OpenTelemetry agent, and checking its traces in AgentLens.
 - [Versions](references/versions.md): running the agent on the version AgentLens holds (its model, instructions and skills), stamping each trace with it, and making new versions.
 - [Scores](references/scores.md): user feedback and automated checks on traces.
 - [Reviews](references/reviews.md): reading what reviewers said and fixing the agent, and writing the criteria they grade by.
@@ -110,7 +110,7 @@ Until an agent's first trace arrives, its **Overview** shows a connect card with
 | `AGENTLENS_API_KEY` | Required. Without it the SDK sends nothing and logs a warning, and pulling a version throws. |
 | `AGENTLENS_BASE_URL` | The AgentLens web app's address. Defaults to `https://agentlens.tech` (releases before 0.10.0 default to `https://agentlens.linnify.com`, which still works); set it only for another AgentLens, such as a local one (`http://localhost:3000`) or AgentLens Studio (`http://127.0.0.1:4100`, [Studio](references/studio.md)). The SDK adds `/api/v1` itself, so never end it in `/api` or `/v1`. The old api address, `https://api.agentlens.linnify.com`, answers only for releases before 0.9.0: remove it wherever a project still sets it. |
 | `AGENTLENS_ENABLED` | `false`, `0`, `no` or `off` turns tracing off without a warning: tests, CI, local runs. Pulling versions still works. |
-| `AGENTLENS_ENVIRONMENT` | The traces' environment, read by the Mastra, LangChain and pi packages. |
+| `AGENTLENS_ENVIRONMENT` | The traces' environment, read by the Mastra, LangChain, pi and Claude Code packages. |
 
 ## SDK rules
 

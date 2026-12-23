@@ -58,6 +58,7 @@ The run's trace must carry the experiment's id, or it shows up among the live tr
 | LangChain | Run `metadata: { ...experiment.metadata }`, or the handler's `experimentId` option | Pass your own `runId` (a UUID); the trace is `traceIdFromRunId(runId)` |
 | OpenTelemetry | Run it inside `withExperiment(experimentId, () => …)` | `rootSpan.spanContext().traceId` |
 | pi | `AGENTLENS_EXPERIMENT_ID` in pi's environment | `AGENTLENS_TRACE_ID`, 32 hex characters, set before spawning pi |
+| Claude Code | `startRun({ experimentId })` | `run.traceId`, or `createTraceId()` from `@linnify/agentlens-otel` passed as `startRun({ traceId })` |
 
 ## Experiment versions
 

@@ -10,7 +10,7 @@ Use the client the integration already has:
 | --- | --- |
 | Mastra | `agentLensExporter.client` |
 | LangChain | `agentLens.client` |
-| OpenTelemetry, pi, or none | `new AgentLensClient({ agent: 'support_bot' })` from `@linnify/agentlens-client` |
+| OpenTelemetry, pi, Claude Code, or none | `new AgentLensClient({ agent: 'support_bot' })` from `@linnify/agentlens-client` |
 
 The Mastra and LangChain clients are `undefined` when AgentLens is off, so call them with `?.`:
 
@@ -56,6 +56,7 @@ Feedback usually comes in a later request than the answer: the backend returns t
 | LangChain | Pass your own `runId` to the run and use `traceIdFromRunId(runId)`; or `root.traceId` of a `startObservation()` root |
 | OpenTelemetry | `rootSpan.spanContext().traceId` |
 | pi | The `AGENTLENS_TRACE_ID` the app set before spawning pi |
+| Claude Code | `run.traceId` from `startRun()` |
 
 ## Check it in AgentLens
 

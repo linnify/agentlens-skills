@@ -78,7 +78,7 @@ instructions: async ({ requestContext }) => {
 
 Every resolver of a request uses the same version, pulled once per request context, even if a label moves while it runs.
 
-## LangChain, pi and OpenTelemetry
+## LangChain, pi, Claude Code and OpenTelemetry
 
 Pull the version with the client, build the agent from it, and send its name with the run:
 
@@ -87,6 +87,7 @@ Pull the version with the client, build the agent from it, and send its name wit
 | LangChain | `metadata: { agentlensVersion: version.name }` on the run, or the handler's `version` option for a handler that always runs one version |
 | OpenTelemetry | Start the root span inside `withVersion(version.name, () => …)` |
 | pi | `AGENTLENS_VERSION` in the environment pi runs with; the model, effort, instructions and skill folders go to pi's `--model`, `--thinking`, `--append-system-prompt` and `--skill` flags |
+| Claude Code | `startRun({ version: version.name })`; the model, effort and instructions go to `query()`'s `model`, `effort` and `systemPrompt` options, and the skill folders to a local plugin in `plugins` |
 
 Send the resolved `version.name`, never the label. An experiment version has no name, so its traces carry none and show with their experiment.
 
