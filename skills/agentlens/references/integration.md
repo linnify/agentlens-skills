@@ -7,6 +7,7 @@ Install the package for the agent's framework, give it the agent's slug, set the
 | Mastra | `@linnify/agentlens-mastra` |
 | LangChain or LangGraph: `createAgent`, `StateGraph`, plain models, chains, tools | `@linnify/agentlens-langchain` |
 | pi | `@linnify/agentlens-pi` |
+| Claude Code, driven with `query()` from the Claude Agent SDK | `@linnify/agentlens-claude` |
 | Any other Node.js code | `@linnify/agentlens-otel` |
 
 ## Mastra
@@ -56,6 +57,39 @@ export AGENTLENS_API_KEY=... AGENTLENS_AGENT=builder
 
 Each prompt becomes a trace and pi's session its session. `AGENTLENS_USER_ID`, `AGENTLENS_TENANT`, `AGENTLENS_ENVIRONMENT`, `AGENTLENS_SESSION_ID` and `AGENTLENS_METADATA` (a JSON object) set the rest. An app that spawns pi and wants to score the result sets `AGENTLENS_TRACE_ID` to 32 hex characters first.
 
+## Claude Code
+
+For an app that runs Claude Code with `query()` from `@anthropic-ai/claude-agent-sdk` (0.3.274 or newer):
+
+```ts
+import { query } from '@anthropic-ai/claude-agent-sdk';
+import { AgentLensClaude } from '@linnify/agentlens-claude';
+
+const agentLens = new AgentLensClaude({ agent: 'factory', mcpServers: ['factory'] });
+
+const run = agentLens.startRun({ prompt, userId, tenant });
+let error: unknown;
+try {
+  const options = await agentLens.options({ model: 'claude-haiku-5-5', cwd: '/work/repo' });
+  for await (const message of query({ prompt, options })) run.observe(message);
+} catch (caught) {
+  error = caught;
+} finally {
+  await run.end({ error });
+}
+
+await agentLens.shutdown(); // once, before the process exits
+```
+
+- Pass all of the app's `query()` options through `agentLens.options()`, `env` included. It makes Claude Code report its model calls to this process; an `env` set afterwards drops that, and the trace loses the system prompt, the cost and the output tokens.
+- Give `run.observe()` every message, in order, before the app filters them.
+- `startRun()` takes `agent`, `sessionId`, `userId`, `tenant`, `environment`, `version`, `experimentId`, `evaluationId`, `metadata` and `traceId` for one run. Claude Code's session is the trace's session unless you set one.
+- `mcpServers` names the app's own MCP servers: their tools show as `create_pull_request` instead of `mcp__factory__create_pull_request`.
+- One `startRun()` per prompt. With streaming input, call `options()` once, end a run at its `result` message and start the next.
+- When the app stops a run itself, call `run.end({ stopped: true })`.
+- On a Claude subscription the cost is what the tokens would cost on the API, not what is billed.
+- The prompt is traced as Claude Code sent it, with the contents of `CLAUDE.md` files and the signed-in account's email address: see [Privacy](privacy.md).
+
 ## OpenTelemetry
 
 ```ts
@@ -96,7 +130,7 @@ A run started by a dataset script or an evaluation harness carries the id of its
 
 ## What reviewers read
 
-The trace's input and output come from its root. Make them the user's message and the agent's answer, not the request object or the whole graph state. A list of `{ role, content }` messages, with tool calls, shows as a conversation; any other value shows as JSON. The Mastra and LangChain packages do this already.
+The trace's input and output come from its root. Make them the user's message and the agent's answer, not the request object or the whole graph state. A list of `{ role, content }` messages, with tool calls, shows as a conversation; any other value shows as JSON. The Mastra, LangChain and Claude Code packages do this already.
 
 ## Check it in AgentLens
 
