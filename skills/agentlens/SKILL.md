@@ -1,7 +1,7 @@
 ---
 name: agentlens
 description: >-
-  Connect an AI agent to AgentLens and work with its data. Use when adding the AgentLens SDK (@linnify/agentlens-mastra, -langchain, -otel, -client, -pi, -claude) to an agent, running an agent on the version AgentLens holds (its model, instructions and skills, pulled with client.versions.get() or AgentLensVersions) instead of prompt and skill files in the repository, making a new version or an experiment version, sending scores such as 👍/👎 user feedback or automated checks, reading an agent's traces and reviews through the AgentLens MCP server to fix what reviewers flagged, adding traces to the tasks the agent should be able to do, setting the review criteria and agent type reviewers grade traces by, writing the agent's description reviewers read ("How this agent works"), trying a change to the agent against a local dataset as an experiment, building or running an evaluation harness, judging its results and comparing an evaluation with the one before, deleting an end user's traces, running AgentLens Studio on the developer's machine (agentlens login, agentlens studio) to try changes locally and push them or send traces to AgentLens, or building the UI AgentLens renders an agent's traces with ("build the UI for my agent", "render my agent's traces", "improve the trace page") and pushing it with the agentlens CLI (@linnify/agentlens-ui, @linnify/agentlens-cli). Use it whenever a task mentions AgentLens, its SDK, its API key, its versions, its reviews, its experiments, its evaluations, its studio or an agent's UI.
+  Connect an AI agent to AgentLens and work with its data. Use when adding the AgentLens SDK (@linnify/agentlens-mastra, -langchain, -otel, -client, -pi, -claude) to an agent, running an agent on the version AgentLens holds (its model, instructions and skills, pulled with client.versions.get() or AgentLensVersions) instead of prompt and skill files in the repository, making a new version or an experiment version, pulling, writing or editing the agent's knowledge (the folders of Markdown files on the flows it must handle, pulled with client.knowledge.pull()), sending scores such as 👍/👎 user feedback or automated checks, reading an agent's traces and reviews through the AgentLens MCP server to fix what reviewers flagged, adding traces to the tasks the agent should be able to do, setting the review criteria and agent type reviewers grade traces by, writing the agent's description reviewers read ("How this agent works"), trying a change to the agent against a local dataset as an experiment, building or running an evaluation harness, judging its results and comparing an evaluation with the one before, deleting an end user's traces, running AgentLens Studio on the developer's machine (agentlens login, agentlens studio) to try changes locally and push them or send traces to AgentLens, or building the UI AgentLens renders an agent's traces with ("build the UI for my agent", "render my agent's traces", "improve the trace page") and pushing it with the agentlens CLI (@linnify/agentlens-ui, @linnify/agentlens-cli). Use it whenever a task mentions AgentLens, its SDK, its API key, its versions, its knowledge, its reviews, its experiments, its evaluations, its studio or an agent's UI.
 allowed-tools:
   - WebFetch(domain:unpkg.com)
   - mcp__agentlens__list_organizations
@@ -22,6 +22,8 @@ allowed-tools:
   - mcp__agentlens__get_instructions
   - mcp__agentlens__list_skills
   - mcp__agentlens__get_skill
+  - mcp__agentlens__list_knowledge
+  - mcp__agentlens__get_knowledge
   - mcp__agentlens__list_dataset_items
   - mcp__agentlens__get_dataset_item
   - mcp__agentlens__list_evaluations
@@ -72,9 +74,10 @@ AgentLens is where the people who know a domain review what an AI agent does. Th
 | Decision | What an owner makes of a trace after reading its reviews: **Approved**, **Needs improvement** or **Dropped**. Approving it or marking it Needs improvement needs a submitted review and puts it in the Dataset. |
 | Agent description | How the agent works, in plain words for its reviewers: **Settings → How it works**, opened from **How this agent works** on a review. |
 | Dataset item | A reviewed trace kept as a case: **Approved** when its output is the expected answer, **Open** when an owner marked it Needs improvement, **Dropped** when it no longer runs. |
-| Version | A setup of the agent that AgentLens holds: a model with its settings, one instructions version and a set of skill versions, with a name (`v1.5`). Labels point at one version each: the agent runs the version a request names, else the one labeled `production`. Each trace shows which version ran it. |
+| Version | A setup of the agent that AgentLens holds: a model with its settings, one instructions version, and a set of skill versions and knowledge areas, with a name (`v1.5`). Labels point at one version each: the agent runs the version a request names, else the one labeled `production`. Each trace shows which version ran it. |
 | Instructions | The agent's system prompt, in numbered versions (`#14`) that never change: an edit is a new number. Its `{{variable}}` placeholders are filled by the agent when it runs. |
 | Skill | A `SKILL.md` with its references, scripts and assets, in numbered versions (`#3`) that never change. A version of the agent runs a set of skills. |
+| Knowledge | What the agent has to know to do its work, such as the flows it must carry out, as **areas**: folders of Markdown and other files with a `KNOWLEDGE.md`, in numbered versions (`#4`) that never change. The agent's code pulls the files and places them where the agent reads them. |
 | Evaluation | One run of a version on the Dataset, executed by the agent's own **harness**. An approved item passes when the new answer is the same as the expected one, an open item when the new answer fixes what the reviewers flagged. |
 | Experiment | One run of the project's own local dataset against a change to the agent, started from a script. Each case is an item with its input, context, trace and scores. It can run an **experiment version**, made for it from code or over MCP, whose new instructions and skill files are drafts until **Save as version**. |
 | Agent UI | The React view AgentLens renders an agent's traces with, in reviews, the trace list and evaluation results. It lives in the team's repository, one folder per agent named by its slug, and is pushed with the `agentlens` CLI. AgentLens keeps every pushed version and renders the active one; without one, its generic view. |
@@ -93,6 +96,7 @@ Until an agent's first trace arrives, its **Overview** shows a connect card with
 
 - [Integration](references/integration.md): adding the SDK to a Mastra, LangChain/LangGraph, pi, Claude Code (Claude Agent SDK) or OpenTelemetry agent, and checking its traces in AgentLens.
 - [Versions](references/versions.md): running the agent on the version AgentLens holds (its model, instructions and skills), stamping each trace with it, and making new versions.
+- [Knowledge](references/knowledge.md): pulling the agent's knowledge files into a snapshot, a folder or a prompt, and reading, writing and editing its areas.
 - [Scores](references/scores.md): user feedback and automated checks on traces.
 - [Reviews](references/reviews.md): reading what reviewers said and fixing the agent, and writing the criteria they grade by.
 - [Agent description](references/agent-description.md): writing, from the agent's code, how it works for the people who review it.
@@ -107,9 +111,9 @@ Until an agent's first trace arrives, its **Overview** shows a connect card with
 
 | Variable | |
 | --- | --- |
-| `AGENTLENS_API_KEY` | Required. Without it the SDK sends nothing and logs a warning, and pulling a version throws. |
+| `AGENTLENS_API_KEY` | Required. Without it the SDK sends nothing and logs a warning, and pulling a version or knowledge throws. |
 | `AGENTLENS_BASE_URL` | The AgentLens web app's address. Defaults to `https://agentlens.tech` (releases before 0.10.0 default to `https://agentlens.linnify.com`, which still works); set it only for another AgentLens, such as a local one (`http://localhost:3000`) or AgentLens Studio (`http://127.0.0.1:4100`, [Studio](references/studio.md)). The SDK adds `/api/v1` itself, so never end it in `/api` or `/v1`. The old api address, `https://api.agentlens.linnify.com`, answers only for releases before 0.9.0: remove it wherever a project still sets it. |
-| `AGENTLENS_ENABLED` | `false`, `0`, `no` or `off` turns tracing off without a warning: tests, CI, local runs. Pulling versions still works. |
+| `AGENTLENS_ENABLED` | `false`, `0`, `no` or `off` turns tracing off without a warning: tests, CI, local runs. Pulling versions and knowledge still works. |
 | `AGENTLENS_ENVIRONMENT` | The traces' environment, read by the Mastra, LangChain, pi and Claude Code packages. |
 
 ## SDK rules
@@ -137,7 +141,7 @@ A tool refuses what the user's role cannot do in the web app, with the role it n
 | Role | Can |
 | --- | --- |
 | Reviewer | Read their own reviews (and the others of a trace once they submitted theirs) and the agent's description |
-| Builder | Everything a Reviewer can, plus every review, traces, tasks, the review criteria, the agent's description, the Dataset, versions, evaluations, experiments and the agent's UI. AgentLens Studio needs this role on an agent to pull it |
+| Builder | Everything a Reviewer can, plus every review, traces, tasks, the review criteria, the agent's description, the Dataset, versions, knowledge, evaluations, experiments and the agent's UI. AgentLens Studio needs this role on an agent to pull it |
 | Owner | Everything a Builder can, plus deciding evaluation results or requesting a review of them, moving Dataset items, setting the review criteria and agent type, and an agent's slug, retention and harness URL |
 
 Every tool but the first two takes the agent's slug as `agent`.
@@ -153,12 +157,13 @@ Every tool but the first two takes the agent's slug as `agent`.
 | `get_agent_guide`, `save_agent_guide` | [Agent description](references/agent-description.md): how the agent works, as its reviewers read it |
 | `create_experiment`, `update_experiment`, `list_experiments`, `get_experiment`, `list_experiment_items`, `compare_experiments`, `delete_experiment` | [Experiments](references/experiments.md) |
 | `list_versions`, `get_version`, `create_version`, `add_label`, `remove_label`, `get_instructions`, `create_instructions_version`, `list_skills`, `get_skill`, `create_skill_version` | [Versions](references/versions.md#making-a-version): the agent's versions as the SDK pulls them, their numbered instructions and skills, and labels other than `production`. The two create tools answer `status: "created"` with the new number, or `status: "unchanged"` with the latest number when nothing changed |
-| `pull_agent`, `import_traces` | [Studio](references/studio.md): what AgentLens Studio calls to copy an agent (every version, instructions and skill with its files, in one call) and to send its traces (up to 20 per call, each answering `created`, `updated`, `reviewed` or `not_live` with its URL; `environment` is `local` when a trace has none) |
+| `list_knowledge`, `get_knowledge`, `create_knowledge_version`, `edit_knowledge` | [Knowledge](references/knowledge.md#reading-and-changing-it): the agent's knowledge areas with their numbers and files; save a whole area, or only the files that change, as its next number |
+| `pull_agent`, `import_traces` | [Studio](references/studio.md): what AgentLens Studio calls to copy an agent (every version, instructions and skill with its files, in one call; of its knowledge, only the numbers each version takes) and to send its traces (up to 20 per call, each answering `created`, `updated`, `reviewed` or `not_live` with its URL; `environment` is `local` when a trace has none) |
 | `list_dataset_items`, `get_dataset_item`, `list_evaluations`, `get_evaluation`, `get_evaluation_result`, `compare_evaluations`, `start_evaluation`, `cancel_evaluation`, `decide_evaluation_result`, `request_evaluation_result_review`, `approve_dataset_item`, `reopen_dataset_item`, `drop_dataset_items` | [Evaluations](references/evaluations.md) |
 | `save_agent` | Creates or updates an agent, including its harness URL |
 | `list_agent_ui_versions`, `activate_agent_ui` | [Agent UI](references/agent-ui.md): the pushed versions of an agent's UI; which one is active, or none |
 
-Tools that write change what the whole team sees. Confirm with the user before `save_agent` (a new slug sends new traces elsewhere), `start_evaluation`, `cancel_evaluation`, `create_instructions_version`, `create_skill_version`, `create_version`, `add_label`, `remove_label`, `decide_evaluation_result`, `request_evaluation_result_review`, the three Dataset item tools, `delete_experiment`, `import_traces`, `activate_agent_ui`, `save_criterion`, `delete_criterion`, `set_agent_type` and `save_agent_guide`. `create_experiment`, `update_experiment` and `set_trace_task` are part of the work that uses them.
+Tools that write change what the whole team sees. Confirm with the user before `save_agent` (a new slug sends new traces elsewhere), `start_evaluation`, `cancel_evaluation`, `create_instructions_version`, `create_skill_version`, `create_knowledge_version`, `edit_knowledge`, `create_version`, `add_label`, `remove_label`, `decide_evaluation_result`, `request_evaluation_result_review`, the three Dataset item tools, `delete_experiment`, `import_traces`, `activate_agent_ui`, `save_criterion`, `delete_criterion`, `set_agent_type` and `save_agent_guide`. `create_experiment`, `update_experiment` and `set_trace_task` are part of the work that uses them.
 
 Without the MCP server, AgentLens returns an agent's latest traces with the API key:
 

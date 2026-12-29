@@ -77,7 +77,7 @@ const created = await client.experiments.create({
 const experiment = client.experiment(created.id);
 ```
 
-- `version` is `{ name }` to run an existing version as it is, or an experiment version: `from` (`{ name }` or `{ label }`) copies that version's model, instructions and skills, and `model`, `instructions` and `skills` each replace what it gave. Without `from`, `model` and `instructions` are required.
+- `version` is `{ name }` to run an existing version as it is, or an experiment version: `from` (`{ name }` or `{ label }`) copies that version's model, instructions and skills, and `model`, `instructions` and `skills` each replace what it gave. Without `from`, `model` and `instructions` are required. The knowledge is the one of `from`, at the same numbers; to try other knowledge, make a version with it and run that version.
 - `model` is `{ id, provider?, effort?, maxOutputTokens?, temperature?, topP?, params? }` and replaces the whole model, so send every setting to keep. AgentLens works out the provider from the id when it is left out.
 - `skills` replaces the whole list. A skill is `{ name }`, the latest number of a skill the agent has, or `{ files }`, a draft: its `SKILL.md`, which names it, and the other files, each `{ path, content, encoding? }` with `encoding` `utf8` (default) or `base64`. Instructions or files identical to a numbered version reuse that number.
 - `create()` is sent once, never retried, since a retry could make a second experiment, and resolves to `{ id, name, agent, version }`. `client.experiment(id).version()` pulls the version again, in another process too.
