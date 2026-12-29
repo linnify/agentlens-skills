@@ -96,7 +96,7 @@ Until an agent's first trace arrives, its **Overview** shows a connect card with
 
 - [Integration](references/integration.md): adding the SDK to a Mastra, LangChain/LangGraph, pi, Claude Code (Claude Agent SDK) or OpenTelemetry agent, and checking its traces in AgentLens.
 - [Versions](references/versions.md): running the agent on the version AgentLens holds (its model, instructions and skills), stamping each trace with it, and making new versions.
-- [Knowledge](references/knowledge.md): pulling the agent's knowledge files into a snapshot, a folder or a prompt, and reading, writing and editing its areas.
+- [Knowledge](references/knowledge.md): pulling the agent's knowledge files into a snapshot, a folder or a prompt, and updating it over MCP: what belongs in it, how to write it, agreeing on each rule with the user, saving and proving the change.
 - [Scores](references/scores.md): user feedback and automated checks on traces.
 - [Reviews](references/reviews.md): reading what reviewers said and fixing the agent, and writing the criteria they grade by.
 - [Agent description](references/agent-description.md): writing, from the agent's code, how it works for the people who review it.

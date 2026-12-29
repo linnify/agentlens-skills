@@ -60,14 +60,87 @@ People do it on the agent's **Knowledge** page, and you do it over MCP. Every to
 - Prefer `edit_knowledge` for an existing area: `create_knowledge_version` replaces the whole folder, so a file you leave out is gone from the next number.
 - Both answer `status: "created"` with the new number, or `status: "unchanged"` when the files are the same as the latest number's.
 - A new number reaches an agent that runs on versions only through a new version: `create_version` with the area's name in `knowledge`, at its latest number ([Versions](versions.md#making-a-version)). Name every area the version needs, not only the changed one.
+- To rename or move a file, put its old path in `remove` and send it at the new one in `files`. An area can't be renamed: save it under the new name as a new area, and the user deletes the old one in the web app.
 - A number that a version uses can't be deleted.
+
+What to write, and how a change is agreed and saved: [Updating it](#updating-it).
 
 ### Moving knowledge into AgentLens
 
-1. Give each folder in the repository a `KNOWLEDGE.md` with `name` and `description`. The description says when to read the area, not what is in it.
+1. Give each folder in the repository a `KNOWLEDGE.md` with `name` and `description`. Move the files as they are, then offer to [review each area](#reviewing-an-area).
 2. Save each one with `create_knowledge_version`, or have the user drop the parent folder on **New area**.
 3. Make a version that takes them, and have the user promote it.
 4. Replace the files in the repository with a pull, run the agent, and check it reads them.
+
+## Updating it
+
+The agent reads an area before it does the work, and follows it over its own judgment. Every line costs something in every run that opens the area, and a wrong one is followed as faithfully as a right one. So little goes in: only what passes the tests below, and only what the user approved.
+
+### What belongs in it
+
+A line goes in when all four hold:
+
+1. **Every run of the flow must follow it.** The test is not "this answer was good" but "an answer that does it another way is wrong".
+2. **The agent can't know it otherwise.** It isn't in its instructions, in a skill or in a tool's description, and a capable model wouldn't do it unprompted.
+3. **It is a rule, not a case.** It holds for a customer, an order or a document nobody has seen yet, and can be said without naming the one it came from.
+4. **The user approved it.**
+
+Everything else has another home:
+
+| The candidate is | It goes |
+| --- | --- |
+| What the agent must know for one flow or topic: the steps, who decides, the limits, the exceptions, and why | In the knowledge |
+| What holds in every run, whatever it is about: its role, its tone, what it never does | In the instructions (`create_instructions_version`) |
+| A procedure the agent's framework loads as a skill | In that skill (`create_skill_version`) |
+| How to call a tool: its parameters, what it returns | In the tool's own description, in the agent's code |
+| A value that changes: a price, stock, the status of an order | In a tool that reads it when it is needed |
+| A limit that must hold even when the model gets it wrong | In the agent's code. The knowledge says it in a line, so the agent can explain it |
+| What a capable model already does | Nowhere |
+
+### Making the change
+
+1. **Get what, why and from where.** What the agent must do differently, the reason, and the source: the user's words, a policy document, or what [reviewers flagged](reviews.md#fixing-the-agent-from-its-reviews). A rule without its reason is applied wrongly to the first case it doesn't list. A source gives you candidates, never text: find the rule behind an example or a comment, and state that. Ask only for what you can't read.
+2. **Read what is there.** `list_knowledge` for every area's description, then `get_knowledge` with `includeFiles` for each area the change touches, whole. Note its `number`. Read `get_instructions` too, and look for the subject in the areas next to it: a rule that already exists is sharpened where it stands, never said a second time.
+3. **When the change contradicts what is there, stop and ask** which one holds, and why. Never leave both.
+4. **Propose, and wait.** Show one table, with what you left out in it too, so the user can overrule you in either direction. Write each rule the way it will read in the file:
+
+   | # | Rule | Where it goes | Why every run must follow it |
+   | --- | --- | --- | --- |
+   | 1 | A gift card is refunded to a new gift card, never to a bank card | `refunds/eligibility/gift-cards.md`, replaces "Gift cards are never refunded" | The policy changed; sending it to a bank card pays out a gift card |
+   | 2 | Answer in a warm tone | Instructions | It holds in every run |
+   | 3 | Refund order 1042 in full | Nowhere | One case |
+
+   Only approved rows are written. When the writing brings up another rule, it is a new row to ask about, never a sentence added along the way.
+5. **Write it** ([below](#how-to-write-it)), then read back every sentence you added against the four tests and cut what fails. Check that each relative link in the files you changed, and each link to a file you moved or removed, points at a file of the area: `edit_knowledge` doesn't report a broken one.
+6. **Save each area once,** with all its changes in one `edit_knowledge` and a `note` that says what the agent now does differently. Call `list_knowledge` right before: an edit is applied on the latest number, so when `latest` isn't the number you read, someone saved in between. Read that number and make your change on it, or your copy of a file undoes theirs.
+7. **Prove it.** Make a version that takes the new number, then run it on the inputs that showed the problem, and as an [evaluation](evaluations.md) when the agent has a Dataset: a new rule can also break answers that were right. Then the user promotes it. An agent that doesn't use versions takes the new number at its next pull, so run it on those inputs before it goes live.
+8. **Report** the rules the agent now follows and the file each is in, what stayed out and why, and each area's new number.
+
+### How to write it
+
+Write for an agent in the middle of the work, handling a case you have never seen.
+
+- **The rule, when it applies, and why.** "Ask for a photo when an item arrived damaged, because the carrier pays only with one." An agent that knows why handles the case the rule doesn't list.
+- **Say what to do,** in the order it is done, and name the tool where a step calls one. Don't repeat the tool's parameters. After "never", say what to do instead.
+- **Words before examples.** One example, after the rule, only when the words can be read two ways. Make it up: no real customer's name, order, message or other personal data. Whoever can pull the knowledge reads it.
+- **Link, don't copy.** What another file or area says is linked. Two copies of a rule end up saying different things.
+- **Add by replacing.** Look first for the rule this one sharpens, merges with or makes obsolete, and edit that. A file that grows with every change stops being read.
+- **`KNOWLEDGE.md` is the map.** It says what the area covers, holds what every run of the flow needs, and links each file with when to read it. The detail goes in the files, so the agent opens only the one its case needs. When what a file covers changes, so does its line there.
+- **`description` decides whether the area is read at all.** Write when to read it, in the words a request would use ("Use when a customer asks for their money back, disputes a charge, or wants to return an order"), not what is in it. When the area starts to cover something new, change it too.
+- **A new file is rare, a new area rarer.** Try a file that exists first, then a new one in an existing area. A new area is for what the agent needs at another moment, with a `description` of its own.
+
+### Reviewing an area
+
+When the user asks to review or shorten an area, read it whole and put every rule in the same table with one verdict, and wait for their go-ahead:
+
+- **Keep:** it passes as it stands.
+- **Shorten:** the rule is buried in explanation or examples. Keep it and its reason.
+- **Merge:** another file or area says it too. Keep one and link it.
+- **Move:** it belongs in the instructions, a skill, a tool or the code. Take it out of the area only once it is there.
+- **Ask:** it contradicts another rule, or nobody can say why it is there.
+- **Cut:** one case, a value that changes, or what a model does anyway.
+
+A review shortens, moves and removes. A new rule it brings up is its own row.
 
 ## Check it in AgentLens
 
