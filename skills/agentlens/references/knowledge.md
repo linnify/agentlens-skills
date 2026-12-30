@@ -55,15 +55,33 @@ People do it on the agent's **Knowledge** page, and you do it over MCP. Every to
 | --- | --- |
 | **Knowledge** lists the areas; an area's page shows its files, its numbers and the versions using it, with **Download #N** as a zip | `list_knowledge`, then `get_knowledge` with `name` (`number` for an older one). It answers with the file paths: read `KNOWLEDGE.md` with `paths`, then the files it points to. `includeFiles` returns them all |
 | **New area**: drop a folder, a zip or `.md` files, or write it there. A folder with several areas creates each one. Files that are not Markdown are left out and listed | `create_knowledge_version` with every Markdown file of one area (`{ path, content }`, paths from the area's folder) and a `note`. Any other file type is refused |
-| **Start from #N** on an area's number: edit, add, move, rename and remove files. Or **Upload #N** with the area's whole folder. Both end in a review of what changed | `edit_knowledge` with `name`, the `files` to add or replace (each with its full content), the paths to `remove` and a `note`. The rest is copied from the latest number, or from the one `from` gives |
+| **Start from #N** on an area's number: edit, add, move, rename and remove files. Or **Upload #N** with the area's whole folder. Both end in a review of what changed | A whole area, or more than a few small files: [through a draft](#changing-an-area-in-a-draft). A small change that needs no second look: `edit_knowledge` with `name`, the `files` to add or replace (each with its full content), the paths to `remove` and a `note`. The rest is copied from the latest number, or from the one `from` gives |
+| **Save draft**, in the editor or after an upload. The draft sits above the numbers, with **Publish #N** and a way to discard it | `pull_knowledge` and `push_knowledge_draft`, then `publish_knowledge_draft` or `discard_knowledge_draft` |
 
-- Prefer `edit_knowledge` for an existing area: `create_knowledge_version` replaces the whole folder, so a file you leave out is gone from the next number.
-- Both answer `status: "created"` with the new number, or `status: "unchanged"` when the files are the same as the latest number's.
+- Never use `create_knowledge_version` to change an existing area: it replaces the whole folder, so a file you leave out is gone from the next number.
+- `create_knowledge_version` and `edit_knowledge` answer `status: "created"` with the new number, or `status: "unchanged"` when the files are the same as the latest number's.
 - A new number reaches an agent that runs on versions only through a new version: `create_version` with the area's name in `knowledge`, at its latest number ([Versions](versions.md#making-a-version)). Name every area the version needs, not only the changed one.
-- To rename or move a file, put its old path in `remove` and send it at the new one in `files`. An area can't be renamed: save it under the new name as a new area, and the user deletes the old one in the web app.
+- To rename or move a file with `edit_knowledge`, put its old path in `remove` and send it at the new one in `files`. An area can't be renamed: save it under the new name as a new area, and the user deletes the old one in the web app.
 - A number that a version uses can't be deleted.
 
 What to write, and how a change is agreed and saved: [Updating it](#updating-it).
+
+### Changing an area in a draft
+
+An area can have one draft, shared by every builder of the agent. It has no number: agents, `client.knowledge.pull()` and `create_version` never get it, so you can save to it as often as the work needs. You change it as files in a local folder, and the files never go through the conversation.
+
+1. **Pull.** Call `pull_knowledge` with the area's `name` and run the `command` it returns in a temporary or gitignored folder. The area lands in a folder with its name. It is the draft when the area has one, else the latest number. Keep the `revision` it answers with (a draft) or the `number` (no draft).
+2. **Edit** the files with your own tools: change, add, move and delete them. Only `.md` files are saved.
+3. **Push.** Call `push_knowledge_draft` with that `revision`, or with the number as `from`, and run its `command` in the folder that holds the area's folder. The whole folder becomes the draft, so a file you deleted is gone from it.
+4. **Check the reply.** `added`, `changed` and `removed` must be exactly what you meant to change; `leftOut` lists files that were not saved. Keep the new `revision`.
+5. **Go again.** Edit the same folder and push with the last `revision`. In a new session, or after someone else saved, pull into an empty folder first.
+6. **Publish** when the user agrees: `publish_knowledge_draft` with the last `revision` and a `note`. The draft becomes the next number. `discard_knowledge_draft` deletes it for the whole team instead.
+
+- **When someone saved after your pull, nothing is saved** and the reply names them. Pull the draft into another folder, make your changes on it, and push that. Never fetch a new revision only to push the old folder: that undoes their work.
+- **When the push answers with a `latest` above `basedOn`,** someone published a number after the draft started, and publishing the draft would undo it. Pull that number (`number`) into another folder, bring its changes into yours, and push again before publishing.
+- **A command works for 15 minutes and holds a secret.** Run it as it is, right away, and never write it to a file or a commit. Call the tool again for a new one.
+- The commands need `curl`, `zip` and `unzip`, and access to AgentLens from your shell. Without them, read with `get_knowledge` or `get_knowledge_draft`, and send only what changes with `save_knowledge_draft` (`files`, `remove`, and the `revision` you read).
+- A draft is of an area that exists. A new area starts as `#1` with `create_knowledge_version`.
 
 ### Moving knowledge into AgentLens
 
@@ -100,7 +118,7 @@ Everything else has another home:
 ### Making the change
 
 1. **Get what, why and from where.** What the agent must do differently, the reason, and the source: the user's words, a policy document, or what [reviewers flagged](reviews.md#fixing-the-agent-from-its-reviews). A rule without its reason is applied wrongly to the first case it doesn't list. A source gives you candidates, never text: find the rule behind an example or a comment, and state that. Ask only for what you can't read.
-2. **Read what is there.** `list_knowledge` for every area's description, then `get_knowledge` with `includeFiles` for each area the change touches, whole. Note its `number`. Read `get_instructions` too, and look for the subject in the areas next to it: a rule that already exists is sharpened where it stands, never said a second time.
+2. **Read what is there.** `list_knowledge` for every area's description, then [pull](#changing-an-area-in-a-draft) each area the change touches and read it whole in the folder. When it has a draft the user didn't mention, ask whether to continue it. Read `get_instructions` too, and look for the subject in the areas next to it: a rule that already exists is sharpened where it stands, never said a second time.
 3. **When the change contradicts what is there, stop and ask** which one holds, and why. Never leave both.
 4. **Propose, and wait.** Show one table, with what you left out in it too, so the user can overrule you in either direction. Write each rule the way it will read in the file:
 
@@ -110,11 +128,12 @@ Everything else has another home:
    | 2 | Answer in a warm tone | Instructions | It holds in every run |
    | 3 | Refund order 1042 in full | Nowhere | One case |
 
-   Only approved rows are written. When the writing brings up another rule, it is a new row to ask about, never a sentence added along the way.
-5. **Write it** ([below](#how-to-write-it)), then read back every sentence you added against the four tests and cut what fails. Check that each relative link in the files you changed, and each link to a file you moved or removed, points at a file of the area: `edit_knowledge` doesn't report a broken one.
-6. **Save each area once,** with all its changes in one `edit_knowledge` and a `note` that says what the agent now does differently. Call `list_knowledge` right before: an edit is applied on the latest number, so when `latest` isn't the number you read, someone saved in between. Read that number and make your change on it, or your copy of a file undoes theirs.
-7. **Prove it.** Make a version that takes the new number, then run it on the inputs that showed the problem, and as an [evaluation](evaluations.md) when the agent has a Dataset: a new rule can also break answers that were right. Then the user promotes it. An agent that doesn't use versions takes the new number at its next pull, so run it on those inputs before it goes live.
-8. **Report** the rules the agent now follows and the file each is in, what stayed out and why, and each area's new number.
+   Only approved rows are written. When the user asked you for a draft to look at, the draft is where they read the proposal: write the rows, push, show the table with it, and publish only what they approve. When the writing brings up another rule, it is a new row to ask about, never a sentence added along the way.
+5. **Write it** ([below](#how-to-write-it)), then read back every sentence you added against the four tests and cut what fails. Check that each relative link in the files you changed, and each link to a file you moved or removed, points at a file of the area: saving doesn't report a broken one.
+6. **Save it as a draft** with `push_knowledge_draft`, and tell the user what changed and that the draft is on the area's page in **Knowledge**. Work through their remarks on the same draft. To try it before it has a number, run the agent on the folder you pushed from, when it can read its knowledge from a folder.
+7. **Publish each area once,** when the user agrees, with a `note` that says what the agent now does differently.
+8. **Prove it.** Make a version that takes the new number, then run it on the inputs that showed the problem, and as an [evaluation](evaluations.md) when the agent has a Dataset: a new rule can also break answers that were right. Then the user promotes it. An agent that doesn't use versions takes the new number at its next pull, so run it on those inputs before it goes live.
+9. **Report** the rules the agent now follows and the file each is in, what stayed out and why, and each area's new number.
 
 ### How to write it
 
