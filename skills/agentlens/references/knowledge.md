@@ -1,6 +1,6 @@
 # Knowledge
 
-An agent's knowledge is what it has to know to do its work: the flows it must be able to carry out, written as Markdown files in folders. AgentLens holds it as **areas**. An area is one folder: a `KNOWLEDGE.md` at its root, whose frontmatter has the area's `name` and a `description` of when to read it, and any other files and folders beside it.
+An agent's knowledge is what it has to know to do its work: the flows it must be able to carry out, written as Markdown files that guide it. AgentLens holds it as **areas**. An area is one folder: a `KNOWLEDGE.md` at its root, whose frontmatter has the area's `name` and a `description` of when to read it, and more Markdown files beside it or in subfolders. Only `.md` files go in: a script belongs in a skill or in the agent's code, and what an image or a PDF says is written out.
 
 ```text
 refunds/
@@ -14,7 +14,7 @@ refunds/
 
 - `name` is lowercase letters, numbers and single hyphens, up to 64 characters. An area holds up to 200 files and 5 MB.
 - Each change to an area is its next number (`#4`), and a number never changes. A version of the agent takes one number of each area, the way it takes its skills.
-- **Knowledge or a skill?** A skill is instructions the agent's framework loads as a skill. Knowledge is files your code pulls and places where the agent reads them.
+- **Knowledge or a skill?** A skill is instructions the agent's framework loads as a skill. It can hold scripts and other text files. Knowledge is Markdown your code pulls and places where the agent reads it.
 
 ## Pulling it
 
@@ -37,7 +37,7 @@ await knowledge.writeTo('.agentlens/knowledge');               // ['/app/.agentl
 | `pull({ names: ['refunds'] })` | Only these areas; rejects when one isn't there, naming the ones that are |
 | `list()` | Each area's `name`, `number`, `description` and `createdAt`, without the files; takes `version` or `label` too |
 
-- Each area is `{ name, number, description, createdAt, files }`, and each file `{ path, encoding, content }`, `utf8` or `base64`.
+- Each area is `{ name, number, description, createdAt, files }`, and each file `{ path, content }`, always Markdown.
 - **Pull it where the files are needed.** A sandbox agent takes them when its snapshot or image is built; an agent that reads them from disk takes them at start; one with no file access puts `KNOWLEDGE.md`, or the files it needs, in its prompt. Nothing is cached, so don't pull on every request.
 - **An agent that runs on versions pulls the knowledge of the version it runs**, `pull({ version })`, so its traces name the setup that ran. Pull the latest numbers only when the agent doesn't use versions.
 - **Tell the agent what it has.** Give it each area's `name`, `description` and folder, so it opens a `KNOWLEDGE.md` when the work calls for it and follows the links from there.
@@ -54,8 +54,8 @@ People do it on the agent's **Knowledge** page, and you do it over MCP. Every to
 | In the web app | Over MCP |
 | --- | --- |
 | **Knowledge** lists the areas; an area's page shows its files, its numbers and the versions using it, with **Download #N** as a zip | `list_knowledge`, then `get_knowledge` with `name` (`number` for an older one). It answers with the file paths: read `KNOWLEDGE.md` with `paths`, then the files it points to. `includeFiles` returns them all |
-| **New area**: drop a folder, a zip or files, or write it there. A folder with several areas creates each one | `create_knowledge_version` with every file of one area (`{ path, content, encoding? }`, paths from the area's folder) and a `note` |
-| **New version** on an area, or **Start from #N** on an older number: edit, add, rename and remove files, or upload over them | `edit_knowledge` with `name`, the `files` to add or replace (each with its full content), the paths to `remove` and a `note`. The rest is copied from the latest number, or from the one `from` gives |
+| **New area**: drop a folder, a zip or `.md` files, or write it there. A folder with several areas creates each one. Files that are not Markdown are left out and listed | `create_knowledge_version` with every Markdown file of one area (`{ path, content }`, paths from the area's folder) and a `note`. Any other file type is refused |
+| **Start from #N** on an area's number: edit, add, move, rename and remove files. Or **Upload #N** with the area's whole folder. Both end in a review of what changed | `edit_knowledge` with `name`, the `files` to add or replace (each with its full content), the paths to `remove` and a `note`. The rest is copied from the latest number, or from the one `from` gives |
 
 - Prefer `edit_knowledge` for an existing area: `create_knowledge_version` replaces the whole folder, so a file you leave out is gone from the next number.
 - Both answer `status: "created"` with the new number, or `status: "unchanged"` when the files are the same as the latest number's.
@@ -67,7 +67,7 @@ What to write, and how a change is agreed and saved: [Updating it](#updating-it)
 
 ### Moving knowledge into AgentLens
 
-1. Give each folder in the repository a `KNOWLEDGE.md` with `name` and `description`. Move the files as they are, then offer to [review each area](#reviewing-an-area).
+1. Give each folder in the repository a `KNOWLEDGE.md` with `name` and `description`. Move the Markdown files as they are, and ask the user where the others go. Then offer to [review each area](#reviewing-an-area).
 2. Save each one with `create_knowledge_version`, or have the user drop the parent folder on **New area**.
 3. Make a version that takes them, and have the user promote it.
 4. Replace the files in the repository with a pull, run the agent, and check it reads them.
