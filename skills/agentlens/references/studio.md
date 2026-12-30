@@ -2,7 +2,7 @@
 
 AgentLens Studio runs AgentLens on the developer's own machine. It holds a local copy of the agents they build, with their versions, instructions and skills, pulled from AgentLens. The agent sends its traces to it and runs its experiments against it, through the same `/api/v1` routes as AgentLens, so only `AGENTLENS_BASE_URL` changes. Everything stays in a SQLite database in the project, `.agentlens/studio.db`, until the developer pushes or sends it.
 
-Use the studio to try changes while building: run the agent, read its traces, run experiments, make instructions, skills and versions. Use AgentLens itself for what the team shares: reviews, evaluations, the Dataset, tasks, and moving `production`.
+Use the studio to try changes while building: run the agent, read its traces, run experiments, make instructions, skills and versions. Use AgentLens itself for what the team shares: reviews, evaluations, the Dataset, tasks, [knowledge](knowledge.md#pulling-it), and moving `production`. A version pushed from the studio takes no knowledge: make a version that needs it in AgentLens.
 
 ## Starting it
 

@@ -1,6 +1,6 @@
 # Versions
 
-A version is a setup of the agent that AgentLens holds: a model with its settings, one instructions version and a set of skill versions. The agent pulls a version when it runs, instead of keeping its prompt and skills in the repository, and each trace carries the name of the version that ran it. Evaluations run a version; an experiment can run a version of its own ([Experiments](experiments.md#experiment-versions)). People make versions on the **Versions**, **Instructions** and **Skills** pages, and you make them over MCP ([Making a version](#making-a-version)).
+A version is a setup of the agent that AgentLens holds: a model with its settings, one instructions version, and a set of skill versions and knowledge areas. The agent pulls a version when it runs, instead of keeping its prompt and skills in the repository, and each trace carries the name of the version that ran it. Evaluations run a version; an experiment can run a version of its own ([Experiments](experiments.md#experiment-versions)). People make versions on the **Versions**, **Instructions**, **Skills** and **Knowledge** pages, and you make them over MCP ([Making a version](#making-a-version)).
 
 | Field | |
 | --- | --- |
@@ -9,8 +9,9 @@ A version is a setup of the agent that AgentLens holds: a model with its setting
 | `model` | `id`, `provider` (`anthropic`, `openai`, `google`, or `null`), `effort`, `maxOutputTokens`, `temperature`, `topP` (`null` when not set) and `params`, the additional parameters |
 | `instructions` | `number`, `text`, `variables` (the names of its `{{variable}}` placeholders) and `compile(values)` |
 | `skills` | Each skill's `name`, `number`, `description`, `instructions` (its `SKILL.md` without the frontmatter) and `files` (`{ path, encoding, content }`, `utf8` or `base64`) |
+| `knowledge` | Each knowledge area's `name`, `number` and `description`, without the files: `client.knowledge.pull({ version })` pulls them ([Knowledge](knowledge.md)) |
 
-An instructions or skill number (`#14`) never changes: an edit is a new number. A draft of an experiment version has `number: null`.
+An instructions, skill or knowledge number (`#14`) never changes: an edit is a new number. A draft of an experiment version has `number: null`.
 
 ## Pulling a version
 
@@ -93,19 +94,20 @@ Send the resolved `version.name`, never the label. An experiment version has no 
 
 ## Making a version
 
-A version is made in AgentLens, not in the repository: its instructions and skills first, then the version that picks them. Each tool needs the Builder role, and each one that writes is the user's call.
+A version is made in AgentLens, not in the repository: its instructions, skills and knowledge first, then the version that picks them. Each tool needs the Builder role, and each one that writes is the user's call.
 
 | In the web app | Over MCP |
 | --- | --- |
 | **Instructions** → **New instructions version** | `create_instructions_version` with the full `text` and a `note` on what changed (required after #1). It answers `status: "created"` with the new number; text the same as the latest number saves nothing and answers `status: "unchanged"` with that number |
 | **Skills** → **New skill** uploads a `SKILL.md` or a zipped skill folder; a skill's page has **Upload #N** for its next number and **Download #N** as a zip | `create_skill_version` with the folder's `files` (`{ path, content, encoding? }`, `SKILL.md` at its root with `name` and `description` in its frontmatter) and a `note`. It answers `status: "created"` with the new number, or `status: "unchanged"` with the latest number when the files are the same |
-| **Versions** → **New version**, in three steps: **Model**, **Instructions and skills** (it takes the latest instructions; tick the skills), **Name**; then **Create version**, or **Create and evaluate** to open New evaluation on it | `create_version` with `name`, `description`, `model` (`{ id, effort?, maxOutputTokens?, temperature?, topP?, params? }`, the provider worked out from the id) and `skills` (their names). It takes the latest instructions and each skill's latest number |
+| **Knowledge** → **New area**, or **Start from #N** on an area | `create_knowledge_version` or `edit_knowledge` ([Knowledge](knowledge.md#reading-and-changing-it)) |
+| **Versions** → **New version**, in three steps: **Model**, **Instructions, skills and knowledge** (it takes the latest instructions; tick the skills and knowledge areas), **Name**; then **Create version**, or **Create and evaluate** to open New evaluation on it | `create_version` with `name`, `description`, `model` (`{ id, effort?, maxOutputTokens?, temperature?, topP?, params? }`, the provider worked out from the id) and `skills` and `knowledge` (their names). It takes the latest instructions, and each skill's and area's latest number |
 | A version's page: **Promote to production**, **Add label**, and under its ⋯ button **New version from v1.5** and **Delete version** | `add_label` and `remove_label`, for any label but `production` |
 
 - **From AgentLens Studio**, a version made and measured locally reaches AgentLens with **Push**: its new instructions and skills become the next numbers, and the version arrives without a label ([Studio](studio.md#pull-push-send-and-reset)).
 - **`production` moves only through Promote to production** in the web app: `add_label` and `remove_label` refuse it. A new version has no label, so it runs only where a request names it until a person promotes it: give the user its page.
-- A version never changes after it is created, except its description. New instructions or skill files reach the agent only through a new version.
-- Read before you write: `list_versions` (each version's model, instructions and skill numbers, labels, trace count and latest evaluation), `get_version` (by `name` or `label`, production by default, as the SDK pulls it; `includeFiles` adds the skills' contents), `get_instructions` and `get_skill` (the latest number, or the `number` you pass, with the versions using it) and `list_skills`.
+- A version never changes after it is created, except its description. New instructions, skill files or knowledge reach the agent only through a new version.
+- Read before you write: `list_versions` (each version's model, instructions, skill and knowledge numbers, labels, trace count and latest evaluation), `get_version` (by `name` or `label`, production by default, as the SDK pulls it; `includeFiles` adds the skills' contents), `get_instructions` and `get_skill` (the latest number, or the `number` you pass, with the versions using it) and `list_skills`.
 
 ### Moving an agent onto versions
 
