@@ -18,7 +18,7 @@ refunds/
 
 ## Pulling it
 
-Needs a `@linnify/agentlens-client` with `client.knowledge`; upgrade one that lacks it.
+Needs `@linnify/agentlens-client` 0.16.0 or later; upgrade an older one.
 
 ```ts
 import { AgentLensClient } from '@linnify/agentlens-client';
